@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Store, Upload, UserCheck } from "lucide-react";
+import { Check, Loader2, Store, Upload } from "lucide-react";
 import { formatText, useTranslation } from "@/i18n/context";
 import { slugifyShopName } from "@/lib/validation";
 import type { ReminderEmailFrequency, Shop } from "@/types/database";
@@ -114,15 +114,13 @@ export function ShopSetupForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6"
-    >
+    <form onSubmit={handleSubmit} className="editorial-card space-y-6 p-6 sm:p-8">
       <div>
-        <h2 className="text-xl font-extrabold text-[var(--text-main)]">
+        <p className="editorial-kicker">{t.tabOwnerSettings}</p>
+        <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
           {t.shopSetupTitle}
         </h2>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           {t.shopSetupSubtitle}
         </p>
       </div>
@@ -131,7 +129,7 @@ export function ShopSetupForm({
         <div>
           <label
             htmlFor="shop-name"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.shopNameLabel}
           </label>
@@ -142,15 +140,15 @@ export function ShopSetupForm({
             minLength={2}
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
-            placeholder="e.g., Sri Lakshmi Silks"
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+            placeholder="e.g. Sri Lakshmi Silks"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
         </div>
 
         <div>
           <label
             htmlFor="shop-slug"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.shopSlugLabel}
           </label>
@@ -164,9 +162,9 @@ export function ShopSetupForm({
               setSlug(e.target.value.toLowerCase());
             }}
             placeholder="sri-lakshmi-silks"
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 font-mono text-sm text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 font-mono text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
+          <p className="mt-1.5 text-xs text-[var(--muted)]">
             {formatText(t.shopSlugHint, { slug: slug || "your-shop" })}
           </p>
         </div>
@@ -176,7 +174,7 @@ export function ShopSetupForm({
         <div className="sm:col-span-2">
           <label
             htmlFor="shop-reward"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.rewardTextLabel}
           </label>
@@ -188,14 +186,14 @@ export function ShopSetupForm({
             value={rewardText}
             onChange={(e) => setRewardText(e.target.value)}
             placeholder={t.rewardTextPlaceholder}
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
         </div>
 
         <div>
           <label
             htmlFor="shop-stamps"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.stampsRequiredLabel}
           </label>
@@ -209,17 +207,17 @@ export function ShopSetupForm({
             onChange={(e) =>
               setStampsRequired(Number.parseInt(e.target.value || "5", 10))
             }
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
         </div>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-sm font-bold text-[var(--text-main)]">
+        <label className="mb-2 block text-sm font-medium text-[var(--text)]">
           {t.logoUploadLabel}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-soft)]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]">
             {logoUrl ? (
               <img
                 src={logoUrl}
@@ -227,18 +225,18 @@ export function ShopSetupForm({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <Store className="h-7 w-7 text-orange-500" />
+              <Store className="h-6 w-6 text-[var(--muted)]" />
             )}
           </div>
 
-          <div className="flex flex-1 flex-col gap-2 sm:flex-row">
-            <label className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-soft)] px-4 text-sm font-bold text-[var(--text-main)] hover:bg-orange-100/60">
+          <div className="flex flex-1 flex-col gap-2.5 sm:flex-row">
+            <label className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]">
               {uploadingLogo ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Upload className="h-4 w-4 text-orange-600" />
+                <Upload className="h-4 w-4" />
               )}
-              <span>{uploadingLogo ? t.loading : "Upload Logo"}</span>
+              <span>{uploadingLogo ? t.loading : "Upload image"}</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -252,7 +250,7 @@ export function ShopSetupForm({
               value={logoUrl}
               onChange={(e) => setLogoUrl(e.target.value)}
               placeholder={t.logoUrlPlaceholder}
-              className="min-h-[48px] flex-1 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-sm text-[var(--text-main)] outline-none focus:border-orange-500"
+              className="min-h-[48px] flex-1 rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
             />
           </div>
         </div>
@@ -261,7 +259,7 @@ export function ShopSetupForm({
       <div>
         <label
           htmlFor="shop-whatsapp"
-          className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
         >
           {t.whatsappLinkLabel}
         </label>
@@ -271,24 +269,20 @@ export function ShopSetupForm({
           value={whatsappLink}
           onChange={(e) => setWhatsappLink(e.target.value)}
           placeholder={t.whatsappLinkPlaceholder}
-          className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+          className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
         />
       </div>
 
-      {/* Optional self-registration switch (default OFF) */}
-      <div className="flex min-h-[60px] items-center justify-between gap-4 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/70 p-4">
-        <div className="flex items-start gap-3">
-          <UserCheck className="mt-0.5 h-5 w-5 shrink-0 text-orange-600" />
-          <div>
-            <p className="text-sm font-extrabold text-[var(--text-main)]">
-              {t.allowSelfRegistrationLabel}
-            </p>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              {formatText(t.allowSelfRegistrationHint, {
-                slug: slug || "your-shop",
-              })}
-            </p>
-          </div>
+      <div className="flex min-h-[60px] items-center justify-between gap-4 rounded-[16px] border border-[var(--border)] bg-[var(--bg)] p-4">
+        <div>
+          <p className="text-sm font-medium text-[var(--text)]">
+            {t.allowSelfRegistrationLabel}
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            {formatText(t.allowSelfRegistrationHint, {
+              slug: slug || "your-shop",
+            })}
+          </p>
         </div>
 
         <button
@@ -296,14 +290,15 @@ export function ShopSetupForm({
           role="switch"
           aria-checked={allowSelfRegistration}
           onClick={() => setAllowSelfRegistration((v) => !v)}
-          className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-            allowSelfRegistration
-              ? "bg-green-600"
-              : "bg-stone-300 dark:bg-stone-700"
-          }`}
+          className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border border-[var(--border)] transition-colors"
+          style={{
+            backgroundColor: allowSelfRegistration
+              ? "var(--accent)"
+              : "var(--surface)",
+          }}
         >
           <span
-            className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-xs transition-transform ${
+            className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
               allowSelfRegistration ? "translate-x-7" : "translate-x-1"
             }`}
           />
@@ -314,7 +309,7 @@ export function ShopSetupForm({
         <div className="sm:col-span-2">
           <label
             htmlFor="shop-reminder-freq"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.reminderFrequencyLabel}
           </label>
@@ -324,7 +319,7 @@ export function ShopSetupForm({
             onChange={(e) =>
               setReminderFrequency(e.target.value as ReminderEmailFrequency)
             }
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-sm font-semibold text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-sm font-medium text-[var(--text)] outline-none focus:border-[var(--accent)]"
           >
             <option value="weekly">{t.frequencyWeekly}</option>
             <option value="daily">{t.frequencyDaily}</option>
@@ -334,7 +329,7 @@ export function ShopSetupForm({
         <div>
           <label
             htmlFor="shop-email-cap"
-            className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+            className="mb-1.5 block text-sm font-medium text-[var(--text)]"
           >
             {t.dailyEmailCapLabel}
           </label>
@@ -347,20 +342,20 @@ export function ShopSetupForm({
             onChange={(e) =>
               setDailyEmailCap(Number.parseInt(e.target.value || "100", 10))
             }
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
           />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+        <div className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
           {error}
         </div>
       )}
 
       {savedBanner && (
-        <div className="flex items-center gap-2 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-bold text-green-900 dark:border-green-900/60 dark:bg-green-950/40 dark:text-green-200">
-          <Check className="h-5 w-5 text-green-600" />
+        <div className="flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+          <Check className="h-4 w-4 text-[var(--accent)]" />
           <span>{t.saved}</span>
         </div>
       )}
@@ -368,9 +363,9 @@ export function ShopSetupForm({
       <button
         type="submit"
         disabled={saving}
-        className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-6 text-base font-extrabold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700 disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-8 text-base font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 sm:w-auto"
       >
-        {saving && <Loader2 className="h-5 w-5 animate-spin" />}
+        {saving && <Loader2 className="h-4 w-4 animate-spin" />}
         <span>{saving ? t.saving : t.saveShopSettings}</span>
       </button>
     </form>

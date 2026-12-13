@@ -49,13 +49,17 @@ function MiniStampDots({
         return (
           <span
             key={idx}
-            className={`inline-block h-3 w-3 rounded-full border ${
-              filled
+            className="inline-block h-2.5 w-2.5 rounded-full transition-colors"
+            style={{
+              backgroundColor: filled
                 ? isLast
-                  ? "border-amber-500 bg-amber-400"
-                  : "border-green-600 bg-green-500"
-                : "border-stone-300 bg-transparent dark:border-stone-600"
-            }`}
+                  ? "var(--gold)"
+                  : "var(--accent)"
+                : "transparent",
+              border: filled
+                ? `1px solid ${isLast ? "var(--gold)" : "var(--accent)"}`
+                : "1px solid var(--border-strong)",
+            }}
           />
         );
       })}
@@ -93,7 +97,6 @@ export function CustomerListSection({
   const [selectedCustomer, setSelectedCustomer] =
     useState<OwnerCustomerRow | null>(null);
 
-  // Edit / Delete / Share states inside Customer Detail modal
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
@@ -241,7 +244,7 @@ export function CustomerListSection({
     if (!selectedCustomer) return;
     const digits = selectedCustomer.phone.replace(/\D/g, "");
     const cardUrl = getCardShareUrl(selectedCustomer.qr_token);
-    const msg = `Hi ${selectedCustomer.name}! Here is your ${shop.name} loyalty card. Collect ${shop.stamps_required} stamps for a FREE ${shop.reward_text}!\n\nOpen your card: ${cardUrl}`;
+    const msg = `Hi ${selectedCustomer.name}! Here is your ${shop.name} loyalty card. Collect ${shop.stamps_required} stamps for a free ${shop.reward_text}.\n\nOpen your card: ${cardUrl}`;
     window.open(
       `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`,
       "_blank",
@@ -267,64 +270,72 @@ export function CustomerListSection({
   )}&sort=${encodeURIComponent(sort)}`;
 
   return (
-    <section className="space-y-4">
-      {onNewCustomerClick && (
-        <button
-          type="button"
-          onClick={onNewCustomerClick}
-          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 px-6 py-3.5 text-base font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:from-orange-600 hover:to-red-700"
-        >
-          <UserPlus className="h-5 w-5" />
-          <span>{t.newCustomerCardButton}</span>
-        </button>
-      )}
+    <section className="space-y-6">
+      {/* Header Toolbar */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="editorial-kicker">{t.tabCustomers}</p>
+        </div>
 
-      {/* Search + Sort + Download Bar */}
-      <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-4 shadow-xs">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-stone-400" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={csvUrl}
+            download
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
+          >
+            <Download className="h-4 w-4" />
+            <span>{t.exportCsvButton}</span>
+          </a>
+
+          {onNewCustomerClick && (
+            <button
+              type="button"
+              onClick={onNewCustomerClick}
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>{t.newCustomerCardButton}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Search + Sort Bar */}
+      <div className="editorial-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-4 top-3.5 h-5 w-5 text-[var(--muted)]" />
           <input
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t.searchCustomersPlaceholder}
-            className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-app)] py-2.5 pl-12 pr-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+            className="min-h-[48px] w-full rounded-full border border-[var(--border)] bg-[var(--bg)] py-2 pl-12 pr-4 text-base text-[var(--text)] placeholder:text-[var(--muted)]/60 outline-none focus:border-[var(--accent)]"
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <select
-            aria-label={t.sortByLabel}
-            value={sort}
-            onChange={(e) => onSortChange(e.target.value as CustomerSortKey)}
-            className="min-h-[44px] rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)] px-3.5 text-sm font-bold text-[var(--text-main)] outline-none focus:border-orange-500"
-          >
-            <option value="last_visit">{t.sortLastVisit}</option>
-            <option value="most_stamps">{t.sortMostStamps}</option>
-            <option value="most_rewards">{t.sortMostRewards}</option>
-            <option value="name_asc">{t.sortNameAsc}</option>
-          </select>
-
-          <a
-            href={csvUrl}
-            download
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-sm font-bold text-[var(--text-main)] transition hover:bg-[var(--bg-soft)]"
-          >
-            <Download className="h-4 w-4 text-orange-600" />
-            <span>{t.exportCsvButton}</span>
-          </a>
-        </div>
+        <select
+          aria-label={t.sortByLabel}
+          value={sort}
+          onChange={(e) => onSortChange(e.target.value as CustomerSortKey)}
+          className="min-h-[48px] rounded-full border border-[var(--border)] bg-[var(--bg)] px-5 text-sm font-medium text-[var(--text)] outline-none focus:border-[var(--accent)]"
+        >
+          <option value="last_visit">{t.sortLastVisit}</option>
+          <option value="most_stamps">{t.sortMostStamps}</option>
+          <option value="most_rewards">{t.sortMostRewards}</option>
+          <option value="name_asc">{t.sortNameAsc}</option>
+        </select>
       </div>
 
+      {/* Customer Rows */}
       {loading && customers.length === 0 ? (
         <CardRowSkeleton count={4} />
       ) : customers.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[var(--border-warm)] bg-[var(--bg-card)] px-6 py-12 text-center">
-          <Users className="mx-auto mb-3 h-12 w-12 text-orange-400" />
-          <p className="text-lg font-extrabold text-[var(--text-main)]">
+        <div className="editorial-card border-dashed px-6 py-14 text-center">
+          <Users className="mx-auto mb-3 h-9 w-9 text-[var(--muted)]" />
+          <p className="font-editorial-display text-xl font-medium text-[var(--text)]">
             {t.noCustomersTitle}
           </p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--text-muted)]">
+          <p className="mx-auto mt-1.5 max-w-sm text-sm text-[var(--muted)]">
             {t.noCustomersDesc}
           </p>
         </div>
@@ -335,70 +346,73 @@ export function CustomerListSection({
             return (
               <div
                 key={c.card_id}
-                className={`rounded-3xl border-2 bg-[var(--bg-card)] p-4 shadow-xs transition ${
+                className="editorial-card p-5 transition-colors hover:border-[var(--border-strong)]"
+                style={
                   isFull
-                    ? "border-amber-400 bg-gradient-to-r from-amber-50/60 to-white dark:border-amber-600 dark:from-amber-950/30 dark:to-stone-900"
-                    : "border-[var(--border-warm)]"
-                }`}
+                    ? {
+                        borderColor: "var(--gold)",
+                      }
+                    : undefined
+                }
               >
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => openCustomerModal(c)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openCustomerModal(c);
-                    }
-                  }}
-                  className="flex cursor-pointer items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-base font-extrabold text-[var(--text-main)]">
-                        {c.name}
-                      </p>
-                      {isFull && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-black text-stone-950">
-                          <Gift className="h-3.5 w-3.5" />
-                          {t.readyToRedeem}
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openCustomerModal(c)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openCustomerModal(c);
+                      }
+                    }}
+                    className="flex flex-1 cursor-pointer items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <p className="font-editorial-display truncate text-lg font-medium text-[var(--text)]">
+                          {c.name}
+                        </p>
+                        {isFull && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold)] px-3 py-0.5 text-xs font-semibold text-[var(--gold-fg)]">
+                            <Gift className="h-3.5 w-3.5" />
+                            {t.readyToRedeem}
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-sm text-[var(--muted)]">{c.phone}</p>
+
+                      <div className="flex items-center gap-3 pt-1">
+                        <MiniStampDots
+                          count={c.stamp_count}
+                          total={stampsRequired}
+                        />
+                        <span className="font-mono text-xs text-[var(--muted)]">
+                          {c.stamp_count}/{stampsRequired}
                         </span>
-                      )}
+                      </div>
                     </div>
 
-                    <p className="text-sm font-medium text-[var(--text-muted)]">
-                      {c.phone}
-                    </p>
-
-                    <div className="flex items-center gap-2.5 pt-0.5">
-                      <MiniStampDots
-                        count={c.stamp_count}
-                        total={stampsRequired}
-                      />
-                      <span className="text-xs font-extrabold text-[var(--text-muted)]">
-                        {c.stamp_count}/{stampsRequired}
-                      </span>
-                    </div>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-[var(--muted)]" />
                   </div>
 
-                  <ChevronRight className="h-5 w-5 shrink-0 text-stone-400" />
+                  {isFull && (
+                    <button
+                      type="button"
+                      disabled={resettingId === c.card_id}
+                      onClick={() => handleReset(c.card_id)}
+                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-5 text-sm font-semibold text-[var(--gold-fg)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                    >
+                      {resettingId === c.card_id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <RotateCcw className="h-4 w-4" />
+                      )}
+                      <span>{t.resetButton}</span>
+                    </button>
+                  )}
                 </div>
-
-                {isFull && (
-                  <button
-                    type="button"
-                    disabled={resettingId === c.card_id}
-                    onClick={() => handleReset(c.card_id)}
-                    className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:from-amber-600 hover:to-orange-600 disabled:opacity-60"
-                  >
-                    {resettingId === c.card_id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <RotateCcw className="h-4 w-4" />
-                    )}
-                    <span>{t.resetButton}</span>
-                  </button>
-                )}
               </div>
             );
           })}
@@ -407,34 +421,36 @@ export function CustomerListSection({
 
       {/* Customer Detail / Edit / Delete / Share Modal */}
       {selectedCustomer && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-6 shadow-2xl sm:rounded-3xl">
-            <div className="mb-4 flex items-start justify-between gap-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+        >
+          <div className="animate-editorial-in editorial-card max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-b-none p-6 sm:rounded-[20px] sm:p-8">
+            <div className="mb-6 flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
-                  {t.customerDetailsTitle}
-                </p>
-                <h3 className="text-xl font-extrabold text-[var(--text-main)]">
+                <p className="editorial-kicker">{t.customerDetailsTitle}</p>
+                <h3 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
                   {selectedCustomer.name}
                 </h3>
-                <p className="text-sm text-[var(--text-muted)]">
-                  {selectedCustomer.phone} • {selectedCustomer.email}
+                <p className="mt-0.5 text-sm text-[var(--muted)]">
+                  {selectedCustomer.phone} · {selectedCustomer.email}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedCustomer(null)}
                 aria-label={t.close}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-soft)] text-[var(--text-main)]"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {editing ? (
-              <form onSubmit={handleSaveEdit} className="space-y-3">
+              <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-main)]">
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text)]">
                     {t.fullNameLabel}
                   </label>
                   <input
@@ -443,11 +459,11 @@ export function CustomerListSection({
                     minLength={2}
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="min-h-[48px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+                    className="min-h-[48px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-main)]">
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text)]">
                     {t.emailLabel}
                   </label>
                   <input
@@ -455,11 +471,11 @@ export function CustomerListSection({
                     required
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    className="min-h-[48px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+                    className="min-h-[48px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-main)]">
+                  <label className="mb-1.5 block text-sm font-medium text-[var(--text)]">
                     {t.phoneLabel}
                   </label>
                   <input
@@ -467,21 +483,21 @@ export function CustomerListSection({
                     required
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="min-h-[48px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+                    className="min-h-[48px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 {editError && (
-                  <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-800">
+                  <p className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-400">
                     {editError}
                   </p>
                 )}
 
-                <div className="flex gap-2 pt-1">
+                <div className="flex gap-3 pt-2">
                   <button
                     type="submit"
                     disabled={editBusy}
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl bg-orange-600 px-4 text-sm font-extrabold text-white"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)]"
                   >
                     {editBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{t.save}</span>
@@ -492,31 +508,31 @@ export function CustomerListSection({
                       setEditing(false);
                       setEditError(null);
                     }}
-                    className="min-h-[48px] flex-1 rounded-2xl border border-[var(--border-warm)] px-4 text-sm font-bold text-[var(--text-main)]"
+                    className="min-h-[48px] flex-1 rounded-full border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text)]"
                   >
                     {t.cancel}
                   </button>
                 </div>
               </form>
             ) : confirmDelete ? (
-              <div className="space-y-4 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/40">
-                <p className="text-base font-extrabold text-red-900 dark:text-red-200">
+              <div className="space-y-4 rounded-[20px] border border-red-500/40 bg-red-500/10 p-5">
+                <p className="font-editorial-display text-lg font-medium text-[var(--text)]">
                   {t.confirmDeleteCustomerTitle}
                 </p>
-                <p className="text-sm text-red-800 dark:text-red-300">
+                <p className="text-sm text-[var(--muted)]">
                   {formatText(t.confirmDeleteCustomerDesc, {
                     name: selectedCustomer.name,
                   })}
                 </p>
                 {editError && (
-                  <p className="text-xs font-bold text-red-700">{editError}</p>
+                  <p className="text-xs font-medium text-red-400">{editError}</p>
                 )}
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   <button
                     type="button"
                     disabled={deleteBusy}
                     onClick={handleConfirmDelete}
-                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-2xl bg-red-600 px-4 text-sm font-extrabold text-white hover:bg-red-700 disabled:opacity-60"
+                    className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
                   >
                     {deleteBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{t.deleteCustomerButton}</span>
@@ -524,7 +540,7 @@ export function CustomerListSection({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="min-h-[48px] flex-1 rounded-2xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-800"
+                    className="min-h-[48px] flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--text)]"
                   >
                     {t.cancel}
                   </button>
@@ -532,7 +548,7 @@ export function CustomerListSection({
               </div>
             ) : (
               <>
-                <div className="rounded-2xl bg-[var(--bg-soft)] p-4">
+                <div className="rounded-[16px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
                   <StampTrack
                     stampCount={selectedCustomer.stamp_count}
                     stampsRequired={stampsRequired}
@@ -540,19 +556,15 @@ export function CustomerListSection({
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-2xl border border-[var(--border-warm)] p-3">
-                    <p className="text-xs font-bold text-[var(--text-muted)]">
-                      {t.freeGiftsLabel}
-                    </p>
-                    <p className="mt-1 text-lg font-extrabold text-[var(--text-main)]">
+                  <div className="rounded-[16px] border border-[var(--border)] p-3.5">
+                    <p className="editorial-kicker">{t.freeGiftsLabel}</p>
+                    <p className="font-editorial-display mt-1.5 text-2xl font-medium text-[var(--text)]">
                       {selectedCustomer.completed_count}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[var(--border-warm)] p-3">
-                    <p className="text-xs font-bold text-[var(--text-muted)]">
-                      {t.lastVisitLabel}
-                    </p>
-                    <p className="mt-1 text-xs font-bold text-[var(--text-main)]">
+                  <div className="rounded-[16px] border border-[var(--border)] p-3.5">
+                    <p className="editorial-kicker">{t.lastVisitLabel}</p>
+                    <p className="mt-1.5 text-xs font-medium text-[var(--text)]">
                       {selectedCustomer.last_stamp_at
                         ? formatIstDateTime(
                             selectedCustomer.last_stamp_at,
@@ -568,68 +580,67 @@ export function CustomerListSection({
                     type="button"
                     disabled={resettingId === selectedCustomer.card_id}
                     onClick={() => handleReset(selectedCustomer.card_id)}
-                    className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-5 text-base font-extrabold text-white shadow-md"
+                    className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--gold)] px-6 text-base font-semibold text-[var(--gold-fg)]"
                   >
                     {resettingId === selectedCustomer.card_id ? (
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <RotateCcw className="h-5 w-5" />
+                      <RotateCcw className="h-4 w-4" />
                     )}
                     <span>{t.resetButton}</span>
                   </button>
                 )}
 
                 {cardEmailStatus && (
-                  <p className="mt-3 rounded-xl bg-green-50 px-3 py-2 text-center text-xs font-bold text-green-800">
+                  <p className="mt-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-center text-xs font-medium text-[var(--text)]">
                     {cardEmailStatus}
                   </p>
                 )}
 
-                <div className="mt-4 space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={sendingCardEmail}
-                      onClick={handleSendCardEmail}
-                      className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-orange-600 px-3 text-xs font-extrabold text-white hover:bg-orange-700 disabled:opacity-60"
-                    >
-                      {sendingCardEmail ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Mail className="h-4 w-4" />
-                      )}
-                      <span>{t.sendCardByEmailButton}</span>
-                    </button>
+                <div className="mt-5 space-y-2.5">
+                  <button
+                    type="button"
+                    disabled={sendingCardEmail}
+                    onClick={handleSendCardEmail}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                  >
+                    {sendingCardEmail ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Mail className="h-4 w-4" />
+                    )}
+                    <span>{t.sendCardByEmailButton}</span>
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={handleShareWhatsApp}
-                      className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-green-600 px-3 text-xs font-extrabold text-white hover:bg-green-700"
+                      className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>{t.sendToWhatsappBtn}</span>
+                      <span>WhatsApp</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
+                    >
+                      {copiedCardLink ? (
+                        <Check className="h-4 w-4 text-[var(--accent)]" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                      <span>{copiedCardLink ? t.copied : t.copyLink}</span>
                     </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyLink}
-                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)] px-4 text-xs font-extrabold text-[var(--text-main)]"
-                  >
-                    {copiedCardLink ? (
-                      <Check className="h-4 w-4 text-green-600" />
-                    ) : (
-                      <Copy className="h-4 w-4 text-orange-600" />
-                    )}
-                    <span>
-                      {copiedCardLink ? t.copied : t.copyCardLinkButton}
-                    </span>
-                  </button>
-
-                  <div className="flex gap-2 pt-1">
+                  <div className="flex gap-2.5 pt-2">
                     <button
                       type="button"
                       onClick={() => setEditing(true)}
-                      className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-warm)] text-xs font-extrabold text-[var(--text-main)] hover:bg-[var(--bg-soft)]"
+                      className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       <span>{t.editCustomerButton}</span>
@@ -637,7 +648,7 @@ export function CustomerListSection({
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(true)}
-                      className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl border border-red-200 text-xs font-extrabold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30"
+                      className="flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full border border-red-500/30 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>{t.deleteCustomerButton}</span>

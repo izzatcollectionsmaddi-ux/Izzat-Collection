@@ -123,71 +123,65 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <AppHeader
         title={shop.name}
         logoUrl={shop.logo_url}
         homeHref={`/s/${shop.slug}`}
       />
 
-      <main className="mx-auto max-w-md space-y-4 px-4 pb-16 pt-5">
+      <main className="mx-auto max-w-[540px] space-y-5 px-5 pb-16 pt-8">
         {existingToken && (
-          <div className="flex items-center justify-between gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950/40">
-            <p className="text-sm font-bold text-amber-950 dark:text-amber-200">
+          <div className="editorial-card flex items-center justify-between gap-3 p-4">
+            <p className="text-sm font-medium text-[var(--text)]">
               {t.welcomeBackBanner}
             </p>
             <Link
               href={`/c/${existingToken}`}
-              className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-2xl bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-fg)]"
             >
-              <QrCode className="h-4 w-4" />
+              <QrCode className="h-3.5 w-3.5" />
               <span>{t.openSavedCard}</span>
             </Link>
           </div>
         )}
 
-        <div className="overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] shadow-xl shadow-orange-950/5">
-          <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 px-6 py-6 text-white">
-            <div className="flex items-center gap-4">
-              {shop.logo_url ? (
-                <img
-                  src={shop.logo_url}
-                  alt={shop.name}
-                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/40 bg-white object-cover shadow-md"
-                />
-              ) : (
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-white/40 bg-white/20">
-                  <Store className="h-8 w-8 text-white" />
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-orange-100">
-                  {t.joinLoyaltyTitle}
-                </p>
-                <h1 className="truncate text-2xl font-extrabold">
-                  {shop.name}
-                </h1>
+        <div className="animate-editorial-in editorial-card p-6 sm:p-8">
+          <div className="flex items-center gap-4 border-b border-[var(--border)] pb-5">
+            {shop.logo_url ? (
+              <img
+                src={shop.logo_url}
+                alt={shop.name}
+                className="h-14 w-14 shrink-0 rounded-full border border-[var(--border)] object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
+                <Store className="h-6 w-6" />
               </div>
+            )}
+            <div className="min-w-0">
+              <p className="editorial-kicker">{t.joinLoyaltyTitle}</p>
+              <h1 className="font-editorial-display truncate text-2xl font-medium text-[var(--text)]">
+                {shop.name}
+              </h1>
             </div>
           </div>
 
-          <div className="mx-5 mt-5 flex items-center gap-3 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-4 text-amber-950 dark:border-amber-600/60 dark:from-amber-950/60 dark:to-orange-950/40 dark:text-amber-100">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-white shadow-sm">
-              <Gift className="h-6 w-6" />
-            </div>
-            <p className="text-base font-extrabold leading-snug">
+          <div className="my-5 inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-4 py-1.5 text-xs font-semibold text-[var(--gold-fg)]">
+            <Gift className="h-3.5 w-3.5" />
+            <span>
               {formatText(t.rewardVisualLine, {
                 stamps: shop.stamps_required,
                 reward: shop.reward_text,
               })}
-            </p>
+            </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label
                 htmlFor="reg-name"
-                className="mb-1.5 block text-base font-bold text-[var(--text-main)]"
+                className="mb-1.5 block text-sm font-medium text-[var(--text)]"
               >
                 {t.fullNameLabel}
               </label>
@@ -200,14 +194,14 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t.fullNamePlaceholder}
-                className="min-h-[52px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 py-3 text-base text-[var(--text-main)] outline-none transition focus:border-orange-500"
+                className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reg-phone"
-                className="mb-1.5 block text-base font-bold text-[var(--text-main)]"
+                className="mb-1.5 block text-sm font-medium text-[var(--text)]"
               >
                 {t.phoneLabel}
               </label>
@@ -219,17 +213,15 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={t.phonePlaceholder}
-                className="min-h-[52px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 py-3 text-base text-[var(--text-main)] outline-none transition focus:border-orange-500"
+                className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
               />
-              <p className="mt-1 text-xs font-medium text-[var(--text-muted)]">
-                {t.phoneHint}
-              </p>
+              <p className="mt-1 text-xs text-[var(--muted)]">{t.phoneHint}</p>
             </div>
 
             <div>
               <label
                 htmlFor="reg-email"
-                className="mb-1.5 block text-base font-bold text-[var(--text-main)]"
+                className="mb-1.5 block text-sm font-medium text-[var(--text)]"
               >
                 {t.emailLabel}
               </label>
@@ -240,24 +232,24 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.emailPlaceholder}
-                className="min-h-[52px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 py-3 text-base text-[var(--text-main)] outline-none transition focus:border-orange-500"
+                className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
               />
             </div>
 
-            <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/70 px-4 py-3 text-sm font-medium text-[var(--text-main)]">
+            <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text)]">
               <input
                 type="checkbox"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="h-5 w-5 shrink-0 rounded accent-orange-600"
+                className="h-4 w-4 shrink-0 accent-[#D9663B]"
               />
               <span>{t.consentLabel}</span>
             </label>
 
             {error && (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+              <div className="rounded-[14px] border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-500">
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <div>
                     <p>{duplicateEmail ? t.duplicateEmailMessage : error}</p>
                     {duplicateEmail && !recoverySent && (
@@ -265,16 +257,16 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
                         type="button"
                         onClick={handleSendMagicLink}
                         disabled={sendingRecovery}
-                        className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-60"
+                        className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-fg)] disabled:opacity-60"
                       >
-                        <Mail className="h-4 w-4" />
+                        <Mail className="h-3.5 w-3.5" />
                         <span>
                           {sendingRecovery ? t.loading : t.sendMagicLinkBtn}
                         </span>
                       </button>
                     )}
                     {recoverySent && (
-                      <p className="mt-2 font-bold text-green-700 dark:text-green-300">
+                      <p className="mt-2 font-medium text-[var(--text)]">
                         {t.magicLinkSent}
                       </p>
                     )}
@@ -286,17 +278,17 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 px-6 py-4 text-lg font-extrabold text-white shadow-lg shadow-orange-600/25 transition hover:from-orange-600 hover:to-red-700 disabled:opacity-60"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-base font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>{t.registering}</span>
                 </>
               ) : (
                 <>
                   <span>{t.registerButton}</span>
-                  <ArrowRight className="h-5 w-5" />
+                  <ArrowRight className="h-4 w-4" />
                 </>
               )}
             </button>

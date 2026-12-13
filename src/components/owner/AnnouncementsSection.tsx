@@ -3,12 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
-  Bell,
   CheckCircle2,
   Loader2,
-  Mail,
   Send,
-  Sparkles,
 } from "lucide-react";
 import { formatText, useTranslation } from "@/i18n/context";
 import { formatIstDateTime } from "@/lib/time";
@@ -29,28 +26,28 @@ function buildTemplateContent(
   switch (id) {
     case "new_arrivals":
       return {
-        title: `Fresh New Arrivals at ${shop.name}!`,
-        message: `New collection just landed at ${shop.name}! Visit us this week and collect a stamp toward your free ${shop.reward_text}.`,
+        title: `New arrivals at ${shop.name}`,
+        message: `New collection just landed at ${shop.name}. Visit us this week and collect a stamp toward your free ${shop.reward_text}.`,
       };
     case "dasara":
       return {
-        title: `Happy Dasara from ${shop.name}!`,
-        message: `Wishing you a joyful Dasara! Visit ${shop.name} for festive specials and earn a stamp toward your free ${shop.reward_text}.`,
+        title: `Happy Dasara from ${shop.name}`,
+        message: `Wishing you a joyful Dasara. Visit ${shop.name} for festive specials and earn a stamp toward your free ${shop.reward_text}.`,
       };
     case "diwali":
       return {
-        title: `Happy Diwali from ${shop.name}!`,
-        message: `May this Diwali bring joy to your home! Drop by ${shop.name} for festive deals and collect a stamp toward your free ${shop.reward_text}.`,
+        title: `Happy Diwali from ${shop.name}`,
+        message: `Warm Diwali wishes from ${shop.name}. Drop by for festive offers and add a stamp toward your free ${shop.reward_text}.`,
       };
     case "deepavali":
       return {
-        title: `Happy Deepavali from ${shop.name}!`,
-        message: `Warm Deepavali wishes from ${shop.name}! Visit us for festive picks and earn your next stamp toward a free ${shop.reward_text}.`,
+        title: `Happy Deepavali from ${shop.name}`,
+        message: `Warm Deepavali wishes from ${shop.name}. Visit us for festive picks and earn your next stamp toward a free ${shop.reward_text}.`,
       };
     case "sankranti":
       return {
-        title: `Happy Sankranti from ${shop.name}!`,
-        message: `Wishing you a joyful Sankranti! Visit ${shop.name} for festive arrivals and add a stamp to your card.`,
+        title: `Happy Sankranti from ${shop.name}`,
+        message: `Wishing you a wonderful Sankranti. Stop by ${shop.name} for festive arrivals and collect your next stamp.`,
       };
     case "custom":
     default:
@@ -59,7 +56,7 @@ function buildTemplateContent(
 }
 
 export function AnnouncementsSection({ shop }: { shop: Shop }) {
-  const { t } = useTranslation();
+  const { lang, t } = useTranslation();
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateId>("diwali");
   const initialCopy = buildTemplateContent("diwali", shop);
   const [title, setTitle] = useState(initialCopy.title);
@@ -130,7 +127,7 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
       }
 
       setResultMsg(
-        `Offer sent! Phone alerts: ${data.pushSentCount}, Emails: ${data.emailSentCount}.`
+        `Sent: ${data.pushSentCount} phone alerts, ${data.emailSentCount} emails.`
       );
       await fetchHistory();
     } catch {
@@ -146,79 +143,45 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
 
   const festivalTiles: Array<{
     id: TemplateId;
-    emoji: string;
+    num: string;
     label: string;
-    gradient: string;
   }> = [
-    {
-      id: "diwali",
-      emoji: "🪔",
-      label: t.templateDiwali,
-      gradient: "from-amber-400 to-orange-500",
-    },
-    {
-      id: "dasara",
-      emoji: "🏹",
-      label: t.templateDasara,
-      gradient: "from-rose-500 to-red-600",
-    },
-    {
-      id: "sankranti",
-      emoji: "🪁",
-      label: t.templateSankranti,
-      gradient: "from-yellow-400 to-amber-500",
-    },
-    {
-      id: "new_arrivals",
-      emoji: "🛍️",
-      label: t.templateNewArrivals,
-      gradient: "from-emerald-500 to-teal-600",
-    },
-    {
-      id: "deepavali",
-      emoji: "✨",
-      label: t.templateDeepavali,
-      gradient: "from-orange-500 to-pink-500",
-    },
-    {
-      id: "custom",
-      emoji: "✏️",
-      label: t.templateCustom,
-      gradient: "from-stone-600 to-stone-800",
-    },
+    { id: "diwali", num: "01", label: t.templateDiwali },
+    { id: "dasara", num: "02", label: t.templateDasara },
+    { id: "sankranti", num: "03", label: t.templateSankranti },
+    { id: "new_arrivals", num: "04", label: t.templateNewArrivals },
+    { id: "deepavali", num: "05", label: t.templateDeepavali },
+    { id: "custom", num: "06", label: t.templateCustom },
   ];
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm">
-        <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+    <div className="space-y-6">
+      <section className="editorial-card p-6 sm:p-8">
+        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-extrabold text-[var(--text-main)]">
-              <Sparkles className="h-5 w-5 text-orange-600" />
-              <span>{t.announcementsTitle}</span>
+            <p className="editorial-kicker">{t.tabOffers}</p>
+            <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
+              {t.announcementsTitle}
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               {t.announcementsSubtitle}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2 text-xs font-bold">
-            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1.5 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300">
-              <Bell className="h-3.5 w-3.5" />
-              {reach.pushSubscribers}
+
+          <div className="flex shrink-0 flex-wrap gap-2 text-xs text-[var(--muted)]">
+            <span className="rounded-full border border-[var(--border)] px-3 py-1.5">
+              Push: {reach.pushSubscribers}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-              <Mail className="h-3.5 w-3.5" />
-              {reach.emailSubscribers} ({reach.emailsSentToday}/
+            <span className="rounded-full border border-[var(--border)] px-3 py-1.5">
+              Email: {reach.emailSubscribers} ({reach.emailsSentToday}/
               {reach.dailyEmailCap})
             </span>
           </div>
         </div>
 
-        <div className="mb-5">
-          <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-            {t.templatesLabel}
-          </p>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="mb-6">
+          <p className="editorial-kicker mb-3">{t.templatesLabel}</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {festivalTiles.map((tile) => {
               const selected = selectedTemplate === tile.id;
               return (
@@ -226,16 +189,22 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
                   key={tile.id}
                   type="button"
                   onClick={() => handleSelectTemplate(tile.id)}
-                  className={`flex min-h-[64px] items-center gap-2.5 rounded-2xl bg-gradient-to-br ${tile.gradient} p-3.5 text-left text-white shadow-sm transition active:scale-[0.98] ${
+                  className={`flex min-h-[68px] flex-col justify-between rounded-[16px] border p-4 text-left transition-colors ${
                     selected
-                      ? "ring-4 ring-orange-500/40 ring-offset-2 ring-offset-[var(--bg-card)]"
-                      : "opacity-90 hover:opacity-100"
+                      ? "border-[var(--accent)] bg-[var(--surface-subtle)]"
+                      : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--border-strong)]"
                   }`}
                 >
-                  <span className="text-2xl" aria-hidden="true">
-                    {tile.emoji}
+                  <span
+                    className={`font-mono text-[11px] font-semibold tracking-[0.12em] ${
+                      selected
+                        ? "text-[var(--accent-text)]"
+                        : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {tile.num}
                   </span>
-                  <span className="text-sm font-extrabold leading-tight">
+                  <span className="text-sm font-medium text-[var(--text)]">
                     {tile.label}
                   </span>
                 </button>
@@ -245,8 +214,8 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
         </div>
 
         {exceedsCap && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+          <div className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-[var(--gold)] bg-[var(--gold-soft)] p-4 text-sm text-[var(--text)]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" />
             <span>
               {formatText(t.capWarningBanner, {
                 recipients: reach.emailSubscribers,
@@ -261,7 +230,7 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
           <div>
             <label
               htmlFor="ann-title"
-              className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+              className="mb-1.5 block text-sm font-medium text-[var(--text)]"
             >
               {t.announcementTitleLabel}
             </label>
@@ -273,14 +242,14 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
               maxLength={120}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="min-h-[50px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+              className="min-h-[50px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
             />
           </div>
 
           <div>
             <label
               htmlFor="ann-message"
-              className="mb-1.5 block text-sm font-bold text-[var(--text-main)]"
+              className="mb-1.5 block text-sm font-medium text-[var(--text)]"
             >
               {t.announcementMessageLabel}
             </label>
@@ -292,29 +261,29 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
               maxLength={2000}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] p-4 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+              className="w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] p-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
             />
           </div>
 
-          <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/60 px-4 py-2.5 text-sm font-semibold text-[var(--text-main)]">
+          <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--text)]">
             <input
               type="checkbox"
               checked={sendEmailChannel}
               onChange={(e) => setSendEmailChannel(e.target.checked)}
-              className="h-5 w-5 rounded accent-orange-600"
+              className="h-4 w-4 accent-[#D9663B]"
             />
             <span>Also send by email</span>
           </label>
 
           {error && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+            <div className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
               {error}
             </div>
           )}
 
           {resultMsg && (
-            <div className="flex items-center gap-2 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-bold text-green-900 dark:border-green-900/60 dark:bg-green-950/40 dark:text-green-200">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-green-600" />
+            <div className="flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent)]" />
               <span>{resultMsg}</span>
             </div>
           )}
@@ -322,12 +291,12 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
           <button
             type="submit"
             disabled={sending}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 text-base font-extrabold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700 disabled:opacity-60"
+            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 text-base font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {sending ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Send className="h-5 w-5" />
+              <Send className="h-4 w-4" />
             )}
             <span>
               {sending ? t.sendingAnnouncement : t.sendAnnouncementButton}
@@ -336,37 +305,33 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
         </form>
       </section>
 
-      <section className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm">
-        <h3 className="mb-3 text-base font-extrabold text-[var(--text-main)]">
-          {t.recentAnnouncementsTitle}
-        </h3>
+      <section className="editorial-card p-6 sm:p-8">
+        <p className="editorial-kicker mb-4">{t.recentAnnouncementsTitle}</p>
         {announcements.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">
-            {t.noAnnouncementsYet}
-          </p>
+          <p className="text-sm text-[var(--muted)]">{t.noAnnouncementsYet}</p>
         ) : (
           <div className="space-y-3">
             {announcements.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/60 p-4"
+                className="rounded-[16px] border border-[var(--border)] bg-[var(--bg)] p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h4 className="text-base font-extrabold text-[var(--text-main)]">
+                  <h4 className="font-editorial-display text-base font-medium text-[var(--text)]">
                     {item.title}
                   </h4>
-                  <span className="text-xs font-semibold text-[var(--text-muted)]">
-                    {formatIstDateTime(item.created_at, "en")}
+                  <span className="text-xs text-[var(--muted)]">
+                    {formatIstDateTime(item.created_at, lang)}
                   </span>
                 </div>
-                <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-main)]">
+                <p className="mt-1.5 whitespace-pre-line text-sm text-[var(--muted)]">
                   {item.message}
                 </p>
-                <div className="mt-2.5 flex gap-2 text-xs font-bold">
-                  <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-orange-800 dark:bg-orange-950 dark:text-orange-300">
+                <div className="mt-3 flex gap-2 text-xs text-[var(--muted)]">
+                  <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5">
                     Alerts: {item.push_sent_count}
                   </span>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                  <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5">
                     Emails: {item.email_sent_count}
                   </span>
                 </div>

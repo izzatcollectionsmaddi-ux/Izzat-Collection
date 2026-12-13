@@ -19,17 +19,19 @@ export default async function ShopRegistrationPage({
 
   if (!isSupabaseConfigured()) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-4">
-        <div className="max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-6 text-center shadow-sm">
-          <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-amber-500" />
-          <h1 className="text-lg font-extrabold text-[var(--text-main)]">
-            Shop Not Ready Yet
-          </h1>
-          <p className="mt-2 text-base text-[var(--text-muted)]">
-            Please finish connecting your store database settings before opening
-            shop links.
-          </p>
-        </div>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+        <AppHeader />
+        <main className="mx-auto max-w-[1100px] px-5 py-16">
+          <div className="editorial-card mx-auto max-w-md p-8 text-center">
+            <AlertTriangle className="mx-auto mb-3 h-9 w-9 text-[var(--gold)]" />
+            <h1 className="font-editorial-display text-2xl font-medium">
+              Shop not ready yet
+            </h1>
+            <p className="mt-2 text-base text-[var(--muted)]">
+              Please finish connecting store settings before opening shop links.
+            </p>
+          </div>
+        </main>
       </div>
     );
   }
@@ -49,47 +51,55 @@ export default async function ShopRegistrationPage({
 
   if (!shop) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-4">
-        <div className="max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-6 text-center shadow-sm">
-          <h1 className="text-xl font-extrabold text-[var(--text-main)]">
-            Shop Not Found
-          </h1>
-          <p className="mt-2 text-base text-[var(--text-muted)]">
-            We couldn&apos;t find a shop for &ldquo;{slug}&rdquo;. Ask the shop
-            owner for your loyalty card link.
-          </p>
-          <Link
-            href="/"
-            className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-2xl bg-orange-600 px-6 text-base font-extrabold text-white"
-          >
-            Go Home
-          </Link>
-        </div>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+        <AppHeader />
+        <main className="mx-auto max-w-[1100px] px-5 py-16">
+          <div className="editorial-card mx-auto max-w-md p-8 text-center">
+            <h1 className="font-editorial-display text-2xl font-medium">
+              Shop not found
+            </h1>
+            <p className="mt-2 text-base text-[var(--muted)]">
+              We couldn&apos;t find a shop for &ldquo;{slug}&rdquo;. Ask the
+              shop owner for your loyalty card link.
+            </p>
+            <Link
+              href="/"
+              className="mt-6 inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--accent)] px-7 text-sm font-semibold text-[var(--accent-fg)]"
+            >
+              Back to home
+            </Link>
+          </div>
+        </main>
       </div>
     );
   }
 
   if (!shop.allow_self_registration) {
     return (
-      <div className="min-h-screen bg-[var(--bg-app)]">
-        <AppHeader title={shop.name} logoUrl={shop.logo_url} homeHref={`/s/${shop.slug}`} />
-        <main className="mx-auto max-w-md px-4 py-14">
-          <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-8 text-center shadow-lg shadow-orange-950/5">
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+        <AppHeader
+          title={shop.name}
+          logoUrl={shop.logo_url}
+          homeHref={`/s/${shop.slug}`}
+        />
+        <main className="mx-auto max-w-[1100px] px-5 py-16">
+          <div className="editorial-card mx-auto max-w-md p-8 text-center">
             {shop.logo_url ? (
               <img
                 src={shop.logo_url}
                 alt={shop.name}
-                className="mx-auto mb-4 h-16 w-16 rounded-2xl border border-[var(--border-warm)] object-cover"
+                className="mx-auto mb-5 h-16 w-16 rounded-full border border-[var(--border)] object-cover"
               />
             ) : (
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-red-500 text-white">
-                <Store className="h-8 w-8" />
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
+                <Store className="h-7 w-7" />
               </div>
             )}
-            <h1 className="text-xl font-extrabold text-[var(--text-main)]">
+            <p className="editorial-kicker">Loyalty card</p>
+            <h1 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
               {shop.name}
             </h1>
-            <p className="mt-3 text-base font-semibold text-[var(--text-muted)]">
+            <p className="mt-3 text-base text-[var(--muted)]">
               Please ask the shop to create your card.
             </p>
           </div>

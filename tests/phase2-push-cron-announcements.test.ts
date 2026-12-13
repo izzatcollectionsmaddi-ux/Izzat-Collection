@@ -244,6 +244,7 @@ describe("Phase 2: Web Push, Daily Reminder Cron, and Announcements", () => {
         whatsapp_link: null,
         reminder_email_frequency: "weekly",
         daily_email_cap: 100,
+        allow_self_registration: false,
         default_language: "en",
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -279,7 +280,7 @@ describe("Phase 2: Web Push, Daily Reminder Cron, and Announcements", () => {
         },
         email_enabled: false,
         unsubscribe_token: "unsub-2",
-        preferred_language: "te",
+        preferred_language: "en",
         created_at: new Date().toISOString(),
       },
       {

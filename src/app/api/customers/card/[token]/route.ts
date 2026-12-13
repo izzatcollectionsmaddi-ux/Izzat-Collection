@@ -102,8 +102,8 @@ export async function PATCH(
           );
         }
       }
-      if (body.preferredLanguage === "en" || body.preferredLanguage === "te") {
-        updates.preferred_language = body.preferredLanguage;
+      if (body.preferredLanguage === "en") {
+        updates.preferred_language = "en";
       }
     }
 

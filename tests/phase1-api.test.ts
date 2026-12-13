@@ -12,7 +12,8 @@ interface MockShop {
   whatsapp_link: string | null;
   reminder_email_frequency: "daily" | "weekly";
   daily_email_cap: number;
-  default_language: "en" | "te";
+  allow_self_registration: boolean;
+  default_language: string;
 }
 
 interface MockCustomer {
@@ -25,7 +26,7 @@ interface MockCustomer {
   push_enabled: boolean;
   email_enabled: boolean;
   unsubscribe_token: string;
-  preferred_language: "en" | "te";
+  preferred_language: string;
   created_at: string;
 }
 
@@ -347,6 +348,7 @@ describe("Phase 1 end-to-end API flows", () => {
         whatsapp_link: null,
         reminder_email_frequency: "weekly",
         daily_email_cap: 100,
+        allow_self_registration: true,
         default_language: "en",
       },
       {
@@ -360,6 +362,7 @@ describe("Phase 1 end-to-end API flows", () => {
         whatsapp_link: null,
         reminder_email_frequency: "weekly",
         daily_email_cap: 100,
+        allow_self_registration: false,
         default_language: "en",
       },
     ];
@@ -395,7 +398,7 @@ describe("Phase 1 end-to-end API flows", () => {
           email: "Ananya@Example.com",
           phone: "98765 43210",
           consent: true,
-          preferredLanguage: "te",
+          preferredLanguage: "en",
         }),
       })
     );

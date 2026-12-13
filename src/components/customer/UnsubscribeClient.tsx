@@ -51,30 +51,30 @@ export function UnsubscribeClient({ token }: { token: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <AppHeader />
 
-      <main className="mx-auto max-w-md px-4 py-12">
-        <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-8 text-center shadow-sm">
+      <main className="mx-auto flex max-w-[1100px] items-center justify-center px-5 py-16">
+        <div className="editorial-card w-full max-w-[440px] p-8 text-center">
           {status === "loading" && (
             <div className="space-y-3 py-4">
-              <Loader2 className="mx-auto h-10 w-10 animate-spin text-orange-600" />
-              <p className="text-base text-[var(--text-muted)]">{t.loading}</p>
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[var(--accent)]" />
+              <p className="text-base text-[var(--muted)]">{t.loading}</p>
             </div>
           )}
 
           {status === "invalid" && (
             <div className="space-y-4">
-              <h1 className="text-xl font-extrabold text-[var(--text-main)]">
-                Link Not Valid
+              <h1 className="font-editorial-display text-2xl font-medium">
+                Link not valid
               </h1>
-              <p className="text-base text-[var(--text-muted)]">
+              <p className="text-base text-[var(--muted)]">
                 This link is missing or expired. You can also turn alerts off
                 from your card Settings.
               </p>
               <Link
                 href="/"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-2xl bg-orange-600 px-6 py-3 text-base font-bold text-white"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--accent)] px-7 text-sm font-semibold text-[var(--accent-fg)]"
               >
                 {t.backHome}
               </Link>
@@ -82,12 +82,12 @@ export function UnsubscribeClient({ token }: { token: string }) {
           )}
 
           {status === "unsubscribed" && (
-            <div className="space-y-4">
-              <BellOff className="mx-auto h-12 w-12 text-stone-400" />
-              <h1 className="text-xl font-extrabold text-[var(--text-main)]">
+            <div className="space-y-5">
+              <BellOff className="mx-auto h-10 w-10 text-[var(--muted)]" />
+              <h1 className="font-editorial-display text-2xl font-medium">
                 {t.unsubscribedTitle}
               </h1>
-              <p className="text-base text-[var(--text-muted)]">
+              <p className="text-base text-[var(--muted)]">
                 {t.unsubscribedDesc}
               </p>
               <div className="flex flex-col gap-3 pt-2">
@@ -95,7 +95,7 @@ export function UnsubscribeClient({ token }: { token: string }) {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAction("all")}
-                  className="min-h-[48px] rounded-2xl border border-[var(--border-warm)] px-4 py-3 text-sm font-bold text-[var(--text-main)] hover:bg-[var(--bg-soft)] disabled:opacity-60"
+                  className="min-h-[48px] rounded-full border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-60"
                 >
                   {t.unsubscribeAllButton}
                 </button>
@@ -103,7 +103,7 @@ export function UnsubscribeClient({ token }: { token: string }) {
                   type="button"
                   disabled={busy}
                   onClick={() => handleAction("resubscribe")}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-orange-600 px-4 py-3 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-60"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
                 >
                   <RefreshCw className="h-4 w-4" />
                   <span>{t.resubscribeButton}</span>
@@ -113,14 +113,14 @@ export function UnsubscribeClient({ token }: { token: string }) {
           )}
 
           {status === "resubscribed" && (
-            <div className="space-y-4">
-              <CheckCircle2 className="mx-auto h-12 w-12 text-green-600 dark:text-green-400" />
-              <h1 className="text-xl font-extrabold text-[var(--text-main)]">
+            <div className="space-y-5">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--accent)]" />
+              <h1 className="font-editorial-display text-2xl font-medium">
                 {t.resubscribedMessage}
               </h1>
               <Link
                 href="/"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-2xl bg-orange-600 px-6 py-3 text-base font-bold text-white"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--text)]"
               >
                 {t.backHome}
               </Link>

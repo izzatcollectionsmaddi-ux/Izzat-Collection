@@ -3,59 +3,186 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont,
+  --font-sans: var(--font-sc-body), "Inter", system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sc-display), "Instrument Sans", var(--font-sc-body),
+    system-ui, sans-serif;
+  --font-telugu: var(--font-sc-telugu), "Noto Sans Telugu", var(--font-sc-body),
+    sans-serif;
 }
 
 @layer base {
+  /* ==========================================================================
+   * Single Source of Design Tokens
+   * Light theme tokens sit on :root (and default customer card surfaces).
+   * Dark theme tokens sit on .dark (and default landing / owner surfaces).
+   * Change `--accent` or `--gold` in one place here to re-theme the whole app.
+   * ========================================================================== */
   :root {
-    --bg-app: #fffbf5;
-    --bg-card: #ffffff;
-    --bg-soft: #fff3e6;
-    --text-main: #1c1917;
-    --text-muted: #57534e;
-    --border-warm: #f0e4d4;
-    --brand-primary: #ea580c;
-    --brand-primary-hover: #c2410c;
-    --brand-gold: #f59e0b;
-    --brand-green: #16a34a;
+    --bg: #f7f3ec;
+    --surface: #ffffff;
+    --surface-subtle: #efe9df;
+    --border: rgba(28, 25, 22, 0.12);
+    --border-strong: rgba(28, 25, 22, 0.24);
+    --text: #1c1916;
+    --muted: #6f675e;
+
+    --accent: #d9663b;
+    --accent-hover: #c5562d;
+    /* High-contrast warm ink on #D9663B terracotta meets WCAG AA (4.81:1) */
+    --accent-fg: #1c1916;
+    /* Readable terracotta ink for small links/labels on light surfaces */
+    --accent-text: #9e3f1b;
+
+    /* Gold exclusively for reward / free gift highlights */
+    --gold: #d9a441;
+    --gold-fg: #1c1916;
+    --gold-soft: rgba(217, 164, 65, 0.14);
+
+    --radius-card: 20px;
   }
 
   .dark {
-    --bg-app: #12100e;
-    --bg-card: #1d1916;
-    --bg-soft: #2a231e;
-    --text-main: #fafaf9;
-    --text-muted: #a8a29e;
-    --border-warm: #362e28;
-    --brand-primary: #f97316;
-    --brand-primary-hover: #ea580c;
-    --brand-gold: #fbbf24;
-    --brand-green: #22c55e;
+    --bg: #1c1916;
+    --surface: #26221e;
+    --surface-subtle: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --text: #f4efe8;
+    --muted: #a39b91;
+
+    --accent: #d9663b;
+    --accent-hover: #e2744b;
+    --accent-fg: #1c1916;
+    --accent-text: #e9835c;
+
+    --gold: #d9a441;
+    --gold-fg: #1c1916;
+    --gold-soft: rgba(217, 164, 65, 0.16);
+  }
+
+  /* Initial SSR defaults before JS hydrates, while respecting prefers-color-scheme */
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --bg: #1c1916;
+      --surface: #26221e;
+      --surface-subtle: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #f4efe8;
+      --muted: #a39b91;
+      --accent-hover: #e2744b;
+      --accent-text: #e9835c;
+      --gold-soft: rgba(217, 164, 65, 0.16);
+    }
   }
 
   html {
     -webkit-tap-highlight-color: transparent;
     font-family: var(--font-sans);
     font-size: 16px;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  html[data-lang="te"] {
+    font-family: var(--font-telugu);
   }
 
   body {
-    background-color: var(--bg-app);
-    color: var(--text-main);
-    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: inherit;
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.6;
+    transition:
+      background-color 0.22s ease,
+      color 0.22s ease;
+  }
+
+  html[data-lang="te"] body {
+    line-height: 1.7;
   }
 }
 
-@keyframes pop-in {
+/* Explicit surface default helpers for flicker-free initial render */
+.surface-owner-default:not(:where(.light *)) {
+  --bg: #1c1916;
+  --surface: #26221e;
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text: #f4efe8;
+  --muted: #a39b91;
+  --accent-hover: #e2744b;
+  --accent-text: #e9835c;
+  --gold-soft: rgba(217, 164, 65, 0.16);
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.surface-customer-default:not(:where(.dark *)) {
+  --bg: #f7f3ec;
+  --surface: #ffffff;
+  --surface-subtle: #efe9df;
+  --border: rgba(28, 25, 22, 0.12);
+  --border-strong: rgba(28, 25, 22, 0.24);
+  --text: #1c1916;
+  --muted: #6f675e;
+  --accent-hover: #c5562d;
+  --accent-text: #9e3f1b;
+  --gold-soft: rgba(217, 164, 65, 0.14);
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Editorial typographic primitives */
+.font-editorial-display {
+  font-family: var(--font-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+html[data-lang="te"] .font-editorial-display {
+  font-family: var(--font-telugu);
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.editorial-kicker {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.editorial-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+/* Subtle studio motion */
+@keyframes editorial-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stamp-pop {
   0% {
     opacity: 0;
-    transform: scale(0.86);
+    transform: scale(0.84);
   }
   70% {
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
   100% {
     opacity: 1;
@@ -63,34 +190,68 @@
   }
 }
 
-.animate-pop-in {
-  animation: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-/* Coupon / ticket perforated cutouts */
+.animate-editorial-in {
+  animation: editorial-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-stamp-pop {
+  animation: stamp-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tick-draw path,
+.animate-tick-draw polyline {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 0;
+  animation: tick-draw 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Ticket perforated divider inside QR box */
 .ticket-divider {
   position: relative;
-  border-top: 2px dashed var(--border-warm);
+  border-top: 1px dashed var(--border-strong);
 }
 
 .ticket-divider::before,
 .ticket-divider::after {
   content: "";
   position: absolute;
-  top: -13px;
-  width: 24px;
-  height: 24px;
+  top: -11px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background-color: var(--bg-app);
-  border: 1px solid var(--border-warm);
+  background-color: var(--bg);
+  border: 1px solid var(--border);
 }
 
 .ticket-divider::before {
-  left: -13px;
+  left: -11px;
 }
 
 .ticket-divider::after {
-  right: -13px;
+  right: -11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-editorial-in,
+  .animate-stamp-pop,
+  .animate-tick-draw path,
+  .animate-tick-draw polyline {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {

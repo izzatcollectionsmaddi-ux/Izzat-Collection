@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeContext";
 import { LanguageProvider } from "@/i18n/context";
+import { fontVariablesClassName } from "./fonts";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "ShopCard — Digital Loyalty Card for Indian Shops",
+    default: "ShopCard — Digital Loyalty Cards for Shops",
     template: "%s | ShopCard",
   },
   description:
-    "Free digital stamp card PWA for small shop owners in India. Scan customer QR codes, track rewards, and send push & email updates.",
+    "Editorial digital stamp cards for local shops. Create customer cards, scan at billing, and celebrate every free gift.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -27,8 +28,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ea580c" },
-    { media: "(prefers-color-scheme: dark)", color: "#12100e" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F3EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#1C1916" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -40,8 +41,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen antialiased selection:bg-emerald-500/20">
+    <html lang="en" className={fontVariablesClassName} suppressHydrationWarning>
+      <body className="min-h-screen antialiased selection:bg-[#D9663B]/25">
         <ThemeProvider>
           <LanguageProvider>{children}</LanguageProvider>
         </ThemeProvider>

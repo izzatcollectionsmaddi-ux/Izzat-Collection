@@ -37,6 +37,7 @@ export async function getCustomerCardViewByToken(
         reward_text,
         stamps_required,
         whatsapp_link,
+        allow_self_registration,
         default_language
       )
     `

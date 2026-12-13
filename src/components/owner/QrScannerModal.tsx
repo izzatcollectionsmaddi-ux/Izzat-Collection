@@ -140,7 +140,7 @@ export function QrScannerModal({
         runningRef.current = false;
         if (!cancelled) {
           setCameraError(
-            "Camera blocked or unavailable. Tap below to type the customer's card code."
+            "Camera blocked or unavailable. Enter the customer's card code below."
           );
           setShowManualBox(true);
         }
@@ -195,7 +195,7 @@ export function QrScannerModal({
         if (res.status === 429 && data.cooldownRemainingSeconds) {
           setCooldownLeft(data.cooldownRemainingSeconds);
         }
-        setError(data.error || "Could not add purchase.");
+        setError(data.error || "Could not add stamp.");
         return;
       }
 
@@ -210,7 +210,7 @@ export function QrScannerModal({
       );
       setSuccessMsg(
         data.unlockedReward
-          ? `🎉 ${t.stampAddedSuccess} ${formatText(t.rewardUnlockedTitle, {
+          ? `${t.stampAddedSuccess} — ${formatText(t.rewardUnlockedTitle, {
               reward: preview.rewardText,
             })}`
           : `${t.stampAddedSuccess} (${data.stampCount}/${data.stampsRequired})`
@@ -264,38 +264,42 @@ export function QrScannerModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex h-dvh w-screen flex-col bg-stone-950 text-white">
-      {/* Top Scanner Bar */}
-      <div className="flex items-center justify-between border-b border-stone-800 px-4 py-3.5">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[60] flex h-dvh w-screen flex-col bg-[#1C1916] text-[#F4EFE8]"
+    >
+      <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between border-b border-white/10 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <ScanLine className="h-6 w-6 text-orange-400" />
-          <h2 className="text-lg font-extrabold">{t.scannerTitle}</h2>
+          <ScanLine className="h-5 w-5 text-[#D9663B]" />
+          <h2 className="font-editorial-display text-lg font-medium">
+            {t.scannerTitle}
+          </h2>
         </div>
         <button
           type="button"
           onClick={handleClose}
           aria-label={t.close}
-          className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-800 text-white hover:bg-stone-700"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-[#26221E] text-[#F4EFE8] hover:border-white/20"
         >
-          <X className="h-6 w-6" />
+          <X className="h-5 w-5" />
         </button>
       </div>
 
       {!preview ? (
-        <div className="flex flex-1 flex-col justify-between overflow-y-auto p-4">
-          <p className="text-center text-base font-semibold text-stone-300">
+        <div className="flex flex-1 flex-col justify-between overflow-y-auto p-5">
+          <p className="text-center text-sm text-[#A39B91]">
             {t.scannerInstructions}
           </p>
 
-          <div className="relative mx-auto my-4 w-full max-w-md flex-1 overflow-hidden rounded-3xl border-2 border-orange-500/70 bg-black">
-            <div id={regionId} className="h-full min-h-[300px] w-full" />
+          <div className="relative mx-auto my-5 w-full max-w-md flex-1 overflow-hidden rounded-[20px] border border-white/15 bg-black">
+            <div id={regionId} className="h-full min-h-[280px] w-full" />
 
-            {/* Decorative scanner corner guides */}
-            <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-dashed border-amber-400/60" />
+            <div className="pointer-events-none absolute inset-10 rounded-[16px] border border-dashed border-[#D9A441]/70" />
 
             {cameraError && (
-              <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-amber-950/95 p-4 text-sm font-semibold text-amber-200">
-                <Camera className="h-5 w-5 shrink-0" />
+              <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 border-t border-white/10 bg-[#26221E]/95 p-4 text-xs text-[#F4EFE8]">
+                <Camera className="h-4 w-4 shrink-0 text-[#D9A441]" />
                 <span>{cameraError}</span>
               </div>
             )}
@@ -303,7 +307,7 @@ export function QrScannerModal({
 
           <div className="mx-auto w-full max-w-md space-y-3 pb-2">
             {error && (
-              <div className="rounded-2xl border border-red-400/50 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-200">
+              <div className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
                 {error}
               </div>
             )}
@@ -312,9 +316,9 @@ export function QrScannerModal({
               <button
                 type="button"
                 onClick={() => setShowManualBox(true)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-stone-700 bg-stone-900 px-4 py-3 text-sm font-bold text-stone-200 hover:bg-stone-800"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-[#26221E] px-5 text-sm font-medium text-[#F4EFE8]"
               >
-                <Keyboard className="h-4 w-4 text-orange-400" />
+                <Keyboard className="h-4 w-4 text-[#D9663B]" />
                 <span>{t.manualCodeLabel}</span>
               </button>
             ) : (
@@ -324,7 +328,7 @@ export function QrScannerModal({
                   e.preventDefault();
                   void lookupCard(manualInput);
                 }}
-                className="flex gap-2"
+                className="flex gap-2.5"
               >
                 <input
                   id="manual-qr-code"
@@ -332,12 +336,12 @@ export function QrScannerModal({
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
                   placeholder={t.manualCodePlaceholder}
-                  className="min-h-[50px] flex-1 rounded-2xl border border-stone-700 bg-stone-900 px-4 text-base text-white placeholder:text-stone-500 focus:border-orange-500 focus:outline-none"
+                  className="min-h-[50px] flex-1 rounded-full border border-white/15 bg-[#26221E] px-5 text-base text-[#F4EFE8] placeholder:text-[#A39B91]/60 focus:border-[#D9663B] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={loadingLookup || !manualInput.trim()}
-                  className="inline-flex min-h-[50px] items-center gap-1.5 rounded-2xl bg-orange-600 px-5 text-base font-extrabold text-white hover:bg-orange-700 disabled:opacity-50"
+                  className="inline-flex min-h-[50px] items-center gap-1.5 rounded-full bg-[#D9663B] px-6 text-sm font-semibold text-[#1C1916] hover:bg-[#E2744B] disabled:opacity-50"
                 >
                   {loadingLookup && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{t.lookupCodeButton}</span>
@@ -347,23 +351,24 @@ export function QrScannerModal({
           </div>
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center overflow-y-auto p-4">
-          <div className="w-full max-w-md space-y-5 rounded-3xl bg-[var(--bg-card)] p-6 text-[var(--text-main)] shadow-2xl">
-            {/* Customer Card Preview */}
-            <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-1 items-center justify-center overflow-y-auto p-5">
+          <div className="animate-editorial-in w-full max-w-md space-y-6 rounded-[20px] border border-white/10 bg-[#26221E] p-7">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-2xl font-extrabold">{preview.customerName}</h3>
-                <p className="mt-0.5 text-sm font-semibold text-[var(--text-muted)]">
-                  {preview.customerPhone} • {t.freeGiftsLabel}:{" "}
+                <p className="editorial-kicker">
+                  {preview.customerPhone} · {t.freeGiftsLabel}:{" "}
                   {preview.completedCount}
                 </p>
+                <h3 className="font-editorial-display mt-1 text-2xl font-medium text-[#F4EFE8]">
+                  {preview.customerName}
+                </h3>
               </div>
-              <span className="rounded-2xl bg-amber-100 px-3.5 py-1.5 text-base font-black text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+              <span className="rounded-full border border-white/15 bg-[#1C1916] px-3.5 py-1 font-mono text-xs font-semibold text-[#F4EFE8]">
                 {preview.stampCount}/{preview.stampsRequired}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-[var(--bg-soft)] p-4">
+            <div className="rounded-[16px] border border-white/10 bg-[#1C1916] p-4">
               <StampTrack
                 stampCount={preview.stampCount}
                 stampsRequired={preview.stampsRequired}
@@ -371,8 +376,8 @@ export function QrScannerModal({
             </div>
 
             {cooldownLeft > 0 && !successMsg && (
-              <div className="flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200">
-                <Clock className="h-5 w-5 shrink-0 text-amber-600" />
+              <div className="flex items-center gap-2.5 rounded-[14px] border border-[#D9A441]/50 bg-[#D9A441]/10 p-4 text-sm text-[#F4EFE8]">
+                <Clock className="h-4 w-4 shrink-0 text-[#D9A441]" />
                 <span>
                   {formatText(t.cooldownWarning, { seconds: cooldownLeft })}
                 </span>
@@ -380,8 +385,8 @@ export function QrScannerModal({
             )}
 
             {preview.isFull && !successMsg && (
-              <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm font-bold text-amber-950 dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-200">
-                <Gift className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <div className="flex items-start gap-2.5 rounded-[14px] border border-[#D9A441] bg-[#D9A441]/15 p-4 text-sm text-[#F4EFE8]">
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]" />
                 <span>
                   {formatText(t.cardAlreadyFullNote, {
                     stamps: preview.stampsRequired,
@@ -392,16 +397,16 @@ export function QrScannerModal({
             )}
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div className="flex items-start gap-2 rounded-[14px] border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-400">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="animate-pop-in rounded-3xl border-2 border-green-400 bg-gradient-to-br from-green-50 to-emerald-50 p-5 text-center text-green-900 shadow-sm dark:border-green-600 dark:from-green-950/60 dark:to-emerald-950/40 dark:text-green-200">
-                <CheckCircle2 className="mx-auto mb-2 h-12 w-12 text-green-600 dark:text-green-400" />
-                <p className="text-lg font-extrabold">{successMsg}</p>
+              <div className="animate-stamp-pop flex items-center gap-3 rounded-[16px] border border-[#D9663B] bg-[#D9663B]/15 p-4 text-sm font-medium text-[#F4EFE8]">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#D9663B]" />
+                <span>{successMsg}</span>
               </div>
             )}
 
@@ -411,12 +416,12 @@ export function QrScannerModal({
                   type="button"
                   disabled={submitting || cooldownLeft > 0}
                   onClick={handleConfirmStamp}
-                  className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 px-6 py-4 text-lg font-extrabold text-white shadow-lg shadow-orange-600/25 hover:from-orange-600 hover:to-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#D9663B] px-6 text-base font-semibold text-[#1C1916] hover:bg-[#E2744B] disabled:opacity-50"
                 >
                   {submitting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <PlusCircle className="h-6 w-6" />
+                    <PlusCircle className="h-5 w-5" />
                   )}
                   <span>
                     {submitting ? t.addingStamp : t.confirmAddStamp}
@@ -429,29 +434,29 @@ export function QrScannerModal({
                   type="button"
                   disabled={submitting}
                   onClick={handleResetCard}
-                  className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-4 text-lg font-extrabold text-white shadow-lg shadow-amber-500/25 hover:from-amber-600 hover:to-orange-600 disabled:opacity-50"
+                  className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full bg-[#D9A441] px-6 text-base font-semibold text-[#1C1916] disabled:opacity-50"
                 >
                   {submitting ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <RotateCcw className="h-5 w-5" />
+                    <RotateCcw className="h-4 w-4" />
                   )}
                   <span>{t.confirmResetReward}</span>
                 </button>
               )}
 
-              <div className="flex gap-2.5">
+              <div className="flex gap-3 pt-1">
                 <button
                   type="button"
                   onClick={resetModalState}
-                  className="min-h-[48px] flex-1 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-soft)] px-4 text-sm font-extrabold text-[var(--text-main)]"
+                  className="min-h-[48px] flex-1 rounded-full border border-white/15 px-4 text-sm font-semibold text-[#F4EFE8] hover:border-white/30"
                 >
-                  Scan Next
+                  Scan next
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="min-h-[48px] flex-1 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-sm font-extrabold text-[var(--text-main)]"
+                  className="min-h-[48px] flex-1 rounded-full border border-white/15 px-4 text-sm font-semibold text-[#A39B91] hover:text-[#F4EFE8]"
                 >
                   {t.close}
                 </button>

@@ -88,7 +88,7 @@ export function useWebPushSubscriber({
     const key =
       vapidPublicKey || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
     if (!key) {
-      setPushError("Phone alerts are not turned on for this store yet.");
+      setPushError("Phone alerts are not configured for this store yet.");
       return;
     }
 
@@ -210,24 +210,25 @@ export function InstallAndPushPrompt({
 
   return (
     <div className="space-y-3">
-      {/* Friendly Notification Banner with big CTA button */}
       {!pushActive ? (
-        <section className="rounded-3xl border-2 border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 p-4 shadow-sm dark:border-orange-800/60 dark:from-orange-950/40 dark:to-amber-950/30">
-          <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-sm">
-              <Bell className="h-6 w-6" />
+        <section className="editorial-card p-6">
+          <div className="flex items-start gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--accent-text)]">
+              <Bell className="h-5 w-5" />
             </div>
-            <div className="flex-1 space-y-2">
-              <h2 className="text-base font-extrabold text-[var(--text-main)]">
-                {t.pushPromptTitle}
-              </h2>
-              <p className="text-sm leading-snug text-[var(--text-muted)]">
-                {t.pushPromptDesc}
-              </p>
+            <div className="flex-1 space-y-3">
+              <div>
+                <h2 className="font-editorial-display text-lg font-medium text-[var(--text)]">
+                  {t.pushPromptTitle}
+                </h2>
+                <p className="mt-1 text-sm text-[var(--muted)]">
+                  {t.pushPromptDesc}
+                </p>
+              </div>
 
               {isIos && !isStandalone && (
-                <div className="rounded-2xl border border-amber-300 bg-white/80 p-3 text-xs font-semibold leading-relaxed text-amber-950 dark:border-amber-700 dark:bg-stone-900/70 dark:text-amber-200">
-                  <span className="inline-flex items-center gap-1 font-extrabold">
+                <div className="rounded-[14px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs text-[var(--muted)]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--text)]">
                     <Share className="h-3.5 w-3.5" /> {t.installAppIosTitle}:{" "}
                   </span>
                   {t.installAppIosDesc}
@@ -235,11 +236,11 @@ export function InstallAndPushPrompt({
               )}
 
               {envStr !== "ssr" && !supportsPush ? (
-                <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                <p className="text-xs font-medium text-[var(--muted)]">
                   {t.pushUnsupportedNote}
                 </p>
               ) : permission === "denied" ? (
-                <p className="text-xs font-bold text-red-700 dark:text-red-300">
+                <p className="text-xs font-medium text-red-600 dark:text-red-400">
                   {t.pushBlockedHelp}
                 </p>
               ) : (
@@ -249,12 +250,12 @@ export function InstallAndPushPrompt({
                   onClick={() => {
                     void enablePush();
                   }}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-3 text-base font-extrabold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700 disabled:opacity-60"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
                 >
                   {enablingPush ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <BellRing className="h-5 w-5" />
+                    <BellRing className="h-4 w-4" />
                   )}
                   <span>
                     {enablingPush ? t.enablingPush : t.enablePushButton}
@@ -263,7 +264,7 @@ export function InstallAndPushPrompt({
               )}
 
               {pushError && (
-                <p className="text-xs font-bold text-red-700 dark:text-red-300">
+                <p className="text-xs font-medium text-red-600 dark:text-red-400">
                   {pushError}
                 </p>
               )}
@@ -271,23 +272,21 @@ export function InstallAndPushPrompt({
           </div>
         </section>
       ) : (
-        <div className="flex items-center justify-between rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-bold text-green-800 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-300">
+        <div className="editorial-card flex items-center justify-between px-5 py-3.5 text-sm font-medium text-[var(--text)]">
           <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" />
             {t.pushEnabledBadge}
           </span>
-          <span className="text-xs font-semibold opacity-80">🔔</span>
         </div>
       )}
 
-      {/* Save to Phone button when installable on Android / Desktop */}
       {!isStandalone && deferredPrompt && (
         <button
           type="button"
           onClick={handleInstallClick}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 py-3 text-sm font-extrabold text-[var(--text-main)] shadow-xs transition hover:bg-[var(--bg-soft)]"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
         >
-          <Download className="h-4 w-4 text-orange-600" />
+          <Download className="h-4 w-4" />
           <span>{t.installAppButton}</span>
         </button>
       )}

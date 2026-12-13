@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Gift } from "lucide-react";
+import { Gift } from "lucide-react";
 
 export function StampTrack({
   stampCount,
@@ -34,29 +34,48 @@ export function StampTrack({
             {idx < steps.length - 1 && (
               <div
                 aria-hidden="true"
-                className={`absolute left-1/2 top-6 h-1.5 w-full rounded-full transition-colors ${
-                  nextConnectorFilled
-                    ? "bg-green-500"
-                    : "bg-stone-200 dark:bg-stone-700"
-                }`}
-              />
+                className="absolute left-1/2 top-6 h-[2px] w-full overflow-hidden rounded-full bg-[var(--border)] sm:top-7"
+              >
+                <div
+                  className="h-full transition-all duration-500 ease-out"
+                  style={{
+                    width: nextConnectorFilled ? "100%" : "0%",
+                    backgroundColor: "var(--accent)",
+                  }}
+                />
+              </div>
             )}
 
             <div
-              className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full text-base font-extrabold transition-all sm:h-14 sm:w-14 ${
+              className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full text-sm font-semibold transition-all duration-300 sm:h-14 sm:w-14 ${
                 filled && isLast
-                  ? "scale-105 border-2 border-amber-300 bg-gradient-to-br from-amber-400 to-yellow-500 text-white shadow-lg shadow-amber-500/35"
+                  ? "animate-stamp-pop border border-[var(--gold)] bg-[var(--gold)] text-[var(--gold-fg)]"
                   : filled
-                    ? "border-2 border-green-600 bg-green-600 text-white shadow-md shadow-green-600/25"
+                    ? "animate-stamp-pop border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
                     : isLast
-                      ? "border-2 border-amber-400 bg-gradient-to-br from-amber-100 to-yellow-100 text-amber-600 shadow-xs dark:border-amber-500 dark:from-amber-950/70 dark:to-yellow-950/50 dark:text-amber-300"
-                      : "border-2 border-dashed border-stone-300 bg-[var(--bg-card)] text-stone-500 dark:border-stone-600 dark:text-stone-400"
+                      ? "border border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--text)]"
+                      : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)]"
               }`}
             >
               {filled && !isLast ? (
-                <Check className="h-6 w-6 stroke-[3]" />
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="animate-tick-draw"
+                >
+                  <path
+                    d="M5 12.5L9.5 17L19 7.5"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               ) : isLast ? (
-                <Gift className="h-6 w-6" />
+                <Gift className="h-5 w-5" />
               ) : (
                 <span>{stepNum}</span>
               )}

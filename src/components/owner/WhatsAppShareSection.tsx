@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertCircle,
-  Check,
-  Info,
-  MessageCircle,
-  Share2,
-} from "lucide-react";
+import { Check, MessageCircle, Share2 } from "lucide-react";
 import { useTranslation } from "@/i18n/context";
 import { validateWhatsAppLink } from "@/lib/validation";
 import type { Shop } from "@/types/database";
@@ -22,7 +16,7 @@ export function WhatsAppShareSection({
   const { t } = useTranslation();
 
   const [message, setMessage] = useState(
-    `🎁 Special offer from ${shop.name}!\nCollect ${shop.stamps_required} stamps and get a FREE ${shop.reward_text}. Ask us at the counter for your digital card!`
+    `Special offer from ${shop.name}.\nCollect ${shop.stamps_required} stamps and get a free ${shop.reward_text}. Ask us at the counter for your digital card.`
   );
   const [copiedToast, setCopiedToast] = useState(false);
 
@@ -54,63 +48,55 @@ export function WhatsAppShareSection({
   }
 
   return (
-    <section className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm">
-      <div className="mb-3">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-[var(--text-main)]">
-          <MessageCircle className="h-5 w-5 text-green-600" />
-          <span>{t.whatsappTitle}</span>
-        </h2>
-        <p className="mt-1 text-sm text-[var(--text-muted)]">
+    <section className="editorial-card p-6 sm:p-8">
+      <div className="mb-5">
+        <p className="editorial-kicker">{t.whatsappTitle}</p>
+        <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
           {t.whatsappSubtitle}
+        </h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          {t.whatsappManualNote}
         </p>
       </div>
 
-      <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-green-200 bg-green-50/80 p-3.5 text-xs font-semibold leading-relaxed text-green-950 dark:border-green-900/60 dark:bg-green-950/30 dark:text-green-200">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-        <span>{t.whatsappManualNote}</span>
-      </div>
-
       {!safeSavedLink && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-bold text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{t.whatsappNoLinkWarning}</span>
-          </div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-4 text-xs text-[var(--muted)]">
+          <span>{t.whatsappNoLinkWarning}</span>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[40px] shrink-0 rounded-xl bg-amber-500 px-3 text-xs font-extrabold text-white hover:bg-amber-600"
+            className="min-h-[40px] shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)]"
           >
             {t.tabOwnerSettings}
           </button>
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <textarea
           id="whatsapp-message"
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t.whatsappMessagePlaceholder}
-          className="w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] p-4 text-base text-[var(--text-main)] outline-none focus:border-green-600"
+          className="w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] p-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
         />
 
         {copiedToast && (
-          <div className="flex items-center gap-2 rounded-2xl border border-green-300 bg-green-50 px-4 py-3 text-sm font-bold text-green-900 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
-            <Check className="h-4 w-4" />
+          <div className="flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+            <Check className="h-4 w-4 text-[var(--accent)]" />
             <span>{t.whatsappCopiedToast}</span>
           </div>
         )}
 
-        <div className="flex flex-col gap-2.5 sm:flex-row">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             disabled={!message.trim()}
             onClick={handleSendToSavedGroup}
-            className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-green-600 px-5 text-base font-extrabold text-white shadow-md shadow-green-600/20 transition hover:bg-green-700 disabled:opacity-50"
+            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-7 text-base font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
-            <MessageCircle className="h-5 w-5" />
+            <MessageCircle className="h-4 w-4" />
             <span>{t.sendToWhatsappBtn}</span>
           </button>
 
@@ -119,9 +105,9 @@ export function WhatsAppShareSection({
               type="button"
               disabled={!message.trim()}
               onClick={handleShareViaWhatsApp}
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-4 text-sm font-extrabold text-[var(--text-main)] transition hover:bg-[var(--bg-soft)]"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
             >
-              <Share2 className="h-4 w-4 text-green-600" />
+              <Share2 className="h-4 w-4" />
               <span>{t.shareViaWhatsappBtn}</span>
             </button>
           )}

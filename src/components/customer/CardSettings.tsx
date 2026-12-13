@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Mail, Moon, Settings, Sun, UserX } from "lucide-react";
+import { Bell, Mail, Moon, Sun, UserX } from "lucide-react";
 import { useTheme } from "@/components/ui/ThemeContext";
 import { useTranslation } from "@/i18n/context";
 import type { CustomerCardView } from "@/types/database";
@@ -60,26 +60,26 @@ export function CardSettings({
   }
 
   return (
-    <section className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Settings className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-          <h2 className="text-lg font-extrabold text-[var(--text-main)]">
+    <section className="editorial-card space-y-5 p-6">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="editorial-kicker">{t.tabSettings}</p>
+          <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
             {t.cardSettingsTitle}
           </h2>
         </div>
         {statusMessage && (
-          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800 dark:bg-green-950 dark:text-green-300">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-medium text-[var(--text)]">
             {statusMessage}
           </span>
         )}
       </div>
 
       <div className="space-y-3">
-        <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/60 px-4 py-3">
+        <div className="flex min-h-[58px] items-center justify-between gap-3 rounded-[16px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
           <div className="flex items-center gap-3">
-            <Bell className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <span className="text-base font-bold text-[var(--text-main)]">
+            <Bell className="h-4 w-4 text-[var(--muted)]" />
+            <span className="text-sm font-medium text-[var(--text)]">
               {t.pushNotificationsToggle}
             </span>
           </div>
@@ -89,11 +89,12 @@ export function CardSettings({
             aria-checked={cardView.customer.push_enabled}
             disabled={busy}
             onClick={handleTogglePush}
-            className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-              cardView.customer.push_enabled
-                ? "bg-green-600"
-                : "bg-stone-300 dark:bg-stone-700"
-            }`}
+            className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border border-[var(--border)] transition-colors"
+            style={{
+              backgroundColor: cardView.customer.push_enabled
+                ? "var(--accent)"
+                : "var(--surface)",
+            }}
           >
             <span
               className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-xs transition-transform ${
@@ -105,10 +106,10 @@ export function CardSettings({
           </button>
         </div>
 
-        <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/60 px-4 py-3">
+        <div className="flex min-h-[58px] items-center justify-between gap-3 rounded-[16px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
           <div className="flex items-center gap-3">
-            <Mail className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <span className="text-base font-bold text-[var(--text-main)]">
+            <Mail className="h-4 w-4 text-[var(--muted)]" />
+            <span className="text-sm font-medium text-[var(--text)]">
               {t.emailNotificationsToggle}
             </span>
           </div>
@@ -118,11 +119,12 @@ export function CardSettings({
             aria-checked={cardView.customer.email_enabled}
             disabled={busy}
             onClick={handleToggleEmail}
-            className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-              cardView.customer.email_enabled
-                ? "bg-green-600"
-                : "bg-stone-300 dark:bg-stone-700"
-            }`}
+            className="relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border border-[var(--border)] transition-colors"
+            style={{
+              backgroundColor: cardView.customer.email_enabled
+                ? "var(--accent)"
+                : "var(--surface)",
+            }}
           >
             <span
               className={`inline-block h-6 w-6 transform rounded-full bg-white shadow-xs transition-transform ${
@@ -134,27 +136,27 @@ export function CardSettings({
           </button>
         </div>
 
-        <div className="flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)]/60 px-4 py-3">
+        <div className="flex min-h-[58px] items-center justify-between gap-3 rounded-[16px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3">
           <div className="flex items-center gap-3">
             {theme === "dark" ? (
-              <Moon className="h-5 w-5 text-amber-400" />
+              <Moon className="h-4 w-4 text-[var(--gold)]" />
             ) : (
-              <Sun className="h-5 w-5 text-orange-600" />
+              <Sun className="h-4 w-4 text-[var(--muted)]" />
             )}
-            <span className="text-base font-bold text-[var(--text-main)]">
+            <span className="text-sm font-medium text-[var(--text)]">
               {t.appearanceLabel}
             </span>
           </div>
-          <div className="flex rounded-xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-1">
+          <div className="flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-1">
             {(["light", "dark"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setTheme(mode)}
-                className={`min-h-[36px] rounded-lg px-3 text-xs font-extrabold transition ${
+                className={`min-h-[36px] rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   theme === mode
-                    ? "bg-orange-600 text-white"
-                    : "text-[var(--text-muted)]"
+                    ? "bg-[var(--text)] text-[var(--bg)]"
+                    : "text-[var(--muted)]"
                 }`}
               >
                 {mode === "light" ? t.themeLight : t.themeDark}
@@ -168,7 +170,7 @@ export function CardSettings({
             type="button"
             disabled={busy}
             onClick={handleUnsubscribeAll}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-warm)] px-4 py-3 text-sm font-bold text-[var(--text-muted)] transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-medium text-[var(--muted)] transition-colors hover:border-red-500/40 hover:text-red-500"
           >
             <UserX className="h-4 w-4" />
             <span>{t.unsubscribeAllButton}</span>

@@ -12,12 +12,21 @@ export interface TranslationDictionary {
   cancel: string;
   close: string;
   backHome: string;
+  backButton: string;
+  nextButton: string;
 
-  // Minimal Landing (/)
+  // Editorial Landing (/)
   heroGreeting: string;
   heroTitle: string;
+  heroSubtitle: string;
   ownerLoginButton: string;
   ownerLoggedInCta: string;
+  step1Title: string;
+  step1Desc: string;
+  step2Title: string;
+  step2Desc: string;
+  step3Title: string;
+  step3Desc: string;
 
   // Customer Registration (/s/[slug])
   joinLoyaltyTitle: string;
@@ -36,6 +45,9 @@ export interface TranslationDictionary {
   duplicateEmailMessage: string;
   sendMagicLinkBtn: string;
   magicLinkSent: string;
+
+  welcomeBackBanner: string;
+  openSavedCard: string;
 
   // Customer Loyalty Card (/c/[token])
   loyaltyCardLabel: string;
@@ -84,10 +96,10 @@ export interface TranslationDictionary {
   // Recover Card
   recoverTitle: string;
   recoverSubtitle: string;
-  recoverButton: string;
+  recoverSubmit: string;
   recoverSuccess: string;
 
-  // Owner Auth
+  // Owner Login & Account
   ownerLoginTitle: string;
   ownerLoginSubtitle: string;
   passwordLabel: string;
@@ -107,7 +119,7 @@ export interface TranslationDictionary {
   passwordUpdated: string;
   signOut: string;
 
-  // Owner Setup & Settings
+  // Owner Shop Setup
   shopSetupTitle: string;
   shopSetupSubtitle: string;
   shopNameLabel: string;
@@ -138,7 +150,6 @@ export interface TranslationDictionary {
   tabHome: string;
   tabScan: string;
   tabCustomers: string;
-  tabOffers: string;
   tabOwnerSettings: string;
   statTotalCustomers: string;
   statStampsToday: string;
@@ -159,9 +170,13 @@ export interface TranslationDictionary {
   confirmResetReward: string;
   resetSuccess: string;
 
-  // Customer List & Owner Create/Edit/Delete
+  // Customer List & Owner Create/Edit/Delete (Step-by-step wizard)
   newCustomerCardButton: string;
   newCustomerModalTitle: string;
+  stepProgressLabel: string;
+  stepNameHeading: string;
+  stepPhoneHeading: string;
+  stepEmailHeading: string;
   createCustomerCardSubmit: string;
   creatingCustomerCard: string;
   cardCreatedSuccessTitle: string;

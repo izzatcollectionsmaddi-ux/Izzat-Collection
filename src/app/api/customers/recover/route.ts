@@ -94,7 +94,7 @@ export async function POST(request: Request) {
           magicToken
         )}`;
         const unsubscribeUrl = buildUnsubscribeUrl(row.unsubscribe_token, origin);
-        const lang = row.preferred_language === "te" ? "te" : "en";
+        const lang = "en";
 
         const rendered = renderCustomerMagicLinkEmail({
           lang,

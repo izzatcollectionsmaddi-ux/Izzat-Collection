@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/en";
-import { te } from "@/i18n/te";
 import { buildCustomersCsv, escapeCsvCell } from "@/lib/csv";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { renderAnnouncementEmail } from "@/lib/email/templates";
@@ -18,7 +17,7 @@ const mockState = {
       push_enabled: true,
       push_subscription: { endpoint: "https://p.test/1" },
       unsubscribe_token: "unsub-token-1234567890",
-      preferred_language: "te",
+      preferred_language: "en",
       cards: [{ qr_token: "qr-token-1234567890abcdef" }],
       shop: { id: "s1", name: "Sri Sai Silks", slug: "sri-sai-silks" },
     },
@@ -166,8 +165,8 @@ describe("Phase 3: Email providers, recovery, unsubscribe, CSV, and Telugu i18n"
 
   it("escapes HTML in email templates and includes unsubscribe links", () => {
     const rendered = renderAnnouncementEmail({
-      lang: "te",
-      customerName: "సీత <script>alert(1)</script>",
+      lang: "en",
+      customerName: "Sita <script>alert(1)</script>",
       shopName: "Sri Sai",
       title: "<b>Diwali</b>",
       message: "Happy Diwali!",
@@ -279,7 +278,7 @@ describe("Phase 3: Email providers, recovery, unsubscribe, CSV, and Telugu i18n"
       {
         customer_id: "1",
         card_id: "c1",
-        name: "సీతారామ",
+        name: "Sita Rama",
         email: "sita@example.com",
         phone: "+919876543210",
         stamp_count: 3,
@@ -294,17 +293,16 @@ describe("Phase 3: Email providers, recovery, unsubscribe, CSV, and Telugu i18n"
     ]);
 
     expect(csv.startsWith("\uFEFF")).toBe(true);
-    expect(csv).toContain("సీతారామ");
+    expect(csv).toContain("Sita Rama");
     expect(csv).toContain("'+919876543210");
   });
 
-  it("has complete key parity and non-empty Telugu translations", () => {
+  it("has non-empty English UI dictionary strings", () => {
     const enKeys = Object.keys(en).sort();
-    const teKeys = Object.keys(te).sort();
-    expect(teKeys).toEqual(enKeys);
+    expect(enKeys.length).toBeGreaterThan(20);
 
-    for (const key of teKeys) {
-      const value = te[key as keyof typeof te];
+    for (const key of enKeys) {
+      const value = en[key as keyof typeof en];
       expect(value.trim().length).toBeGreaterThan(0);
     }
   });

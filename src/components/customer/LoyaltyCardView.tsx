@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Award,
   Check,
   Copy,
   Gift,
@@ -121,7 +120,7 @@ export function LoyaltyCardView({
       width: 320,
       margin: 2,
       errorCorrectionLevel: "M",
-      color: { dark: "#1c1917", light: "#ffffff" },
+      color: { dark: "#1C1916", light: "#FFFFFF" },
     })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
@@ -167,17 +166,17 @@ export function LoyaltyCardView({
 
   if (!cardView) {
     return (
-      <div className="min-h-screen bg-[var(--bg-app)]">
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
         <AppHeader />
-        <main className="mx-auto max-w-md px-4 py-16 text-center">
-          <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-8 shadow-sm">
-            <Ticket className="mx-auto mb-3 h-12 w-12 text-orange-500" />
-            <h1 className="text-xl font-extrabold text-[var(--text-main)]">
-              Card Not Found
+        <main className="mx-auto max-w-[1100px] px-5 py-16 text-center">
+          <div className="editorial-card mx-auto max-w-md p-8">
+            <Ticket className="mx-auto mb-3 h-10 w-10 text-[var(--muted)]" />
+            <h1 className="font-editorial-display text-2xl font-medium text-[var(--text)]">
+              Card not found
             </h1>
-            <p className="mt-2 text-base text-[var(--text-muted)]">
-              This card link may be old or incorrect. Find your card using your
-              email.
+            <p className="mt-2 text-base text-[var(--muted)]">
+              This card link may be expired or incorrect. Ask the shop to resend
+              your link.
             </p>
           </div>
         </main>
@@ -242,239 +241,223 @@ function LoyaltyCardInner({
     onUpdated: setLiveCardView,
   });
 
+  const headlineMessage = isUnlocked
+    ? t.rewardUnlockedTitle
+    : remaining === 1
+      ? formatText(t.purchasesLeftSingular, { reward: shop.reward_text })
+      : formatText(t.purchasesLeftPlural, {
+          count: remaining,
+          reward: shop.reward_text,
+        });
+
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] pb-24">
+    <div className="min-h-screen bg-[var(--bg)] pb-28 text-[var(--text)]">
       <AppHeader
         title={shop.name}
         logoUrl={shop.logo_url}
         homeHref={`/c/${card.qr_token}`}
       />
 
-      <main className="mx-auto max-w-md space-y-4 px-4 pt-4">
+      <main className="mx-auto max-w-[600px] space-y-6 px-4 pt-6 sm:px-6 sm:pt-10">
         {isOffline && (
-          <div className="flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-            <WifiOff className="h-4 w-4 shrink-0" />
+          <div className="flex items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+            <WifiOff className="h-4 w-4 shrink-0 text-[var(--muted)]" />
             <span>{t.offlineBanner}</span>
           </div>
         )}
 
         {activeTab === "card" && (
-          <>
-            <InstallAndPushPrompt
-              cardView={cardView}
-              enablePush={enablePush}
-              enablingPush={enabling}
-              pushError={pushError}
-            />
-
-            {/* Store Coupon / Ticket Card */}
-            <section className="overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] shadow-xl shadow-orange-950/10">
-              {/* Top Coupon Header */}
-              <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 px-5 py-5 text-white">
-                <div className="flex items-center justify-between gap-3">
+          <div className="animate-editorial-in space-y-6">
+            {/* Hero Editorial Coupon Ticket */}
+            <section className="editorial-card overflow-hidden">
+              {/* Top Shop Masthead */}
+              <div className="space-y-5 p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 items-center gap-3.5">
                     {shop.logo_url ? (
                       <img
                         src={shop.logo_url}
                         alt={shop.name}
-                        className="h-14 w-14 shrink-0 rounded-2xl border-2 border-white/40 bg-white object-cover shadow-md"
+                        className="h-12 w-12 shrink-0 rounded-full border border-[var(--border)] object-cover"
                       />
                     ) : (
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-white/40 bg-white/20">
-                        <Store className="h-7 w-7" />
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
+                        <Store className="h-5 w-5" />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
-                        {t.loyaltyCardLabel}
-                      </p>
-                      <h1 className="truncate text-xl font-extrabold">
+                      <p className="editorial-kicker">{t.loyaltyCardLabel}</p>
+                      <p className="truncate text-base font-semibold text-[var(--text)]">
                         {shop.name}
-                      </h1>
+                      </p>
                     </div>
                   </div>
 
-                  <div className="shrink-0 rounded-2xl bg-amber-400 px-3.5 py-2 text-center text-stone-950 shadow-sm">
-                    <p className="text-base font-black leading-none">
-                      {card.stamp_count}/{stampsRequired}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={onRefresh}
+                    disabled={refreshing}
+                    aria-label={t.refreshCard}
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] disabled:opacity-60"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                    />
+                    <span>{t.refreshCard}</span>
+                  </button>
                 </div>
 
-                <p className="mt-3 rounded-2xl bg-black/15 px-3.5 py-2 text-sm font-bold text-white">
-                  🎁{" "}
-                  {formatText(t.cardHeadlineRule, {
-                    stamps: stampsRequired,
-                    reward: shop.reward_text,
-                  })}
-                </p>
+                {/* Large Hero Headline */}
+                <div className="space-y-3 pt-1">
+                  {isUnlocked && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 py-1 text-xs font-semibold text-[var(--gold-fg)]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{shop.reward_text}</span>
+                    </span>
+                  )}
 
-                <div className="mt-3 flex items-center justify-between text-xs font-semibold text-orange-100">
-                  <span>{customer.name}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
-                    <Award className="h-3.5 w-3.5 text-amber-300" />
-                    {t.totalRewardsEarned}: {card.completed_count}
-                  </span>
-                </div>
-              </div>
+                  <h1 className="font-editorial-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-4xl">
+                    {headlineMessage}
+                  </h1>
 
-              {/* Stamp Row */}
-              <div className="space-y-5 p-5">
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                      {t.stampsProgressLabel}
+                  {isUnlocked ? (
+                    <p className="text-base text-[var(--muted)]">
+                      {formatText(t.rewardUnlockedSubtitle, {
+                        reward: shop.reward_text,
+                      })}
                     </p>
-                    <button
-                      type="button"
-                      onClick={onRefresh}
-                      disabled={refreshing}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-soft)] px-2.5 py-1 text-xs font-bold text-orange-600 hover:bg-orange-100 disabled:opacity-60 dark:text-orange-400"
-                    >
-                      <RefreshCw
-                        className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                      />
-                      <span>{t.refreshCard}</span>
-                    </button>
-                  </div>
+                  ) : (
+                    <p className="text-sm text-[var(--muted)]">
+                      {customer.name} · {t.totalRewardsEarned}:{" "}
+                      {card.completed_count}
+                    </p>
+                  )}
+                </div>
+
+                {/* 5 Connected Stamp Circles */}
+                <div className="pt-2">
                   <StampTrack
                     stampCount={card.stamp_count}
                     stampsRequired={stampsRequired}
                   />
                 </div>
 
-                {isUnlocked ? (
-                  <div className="relative overflow-hidden rounded-3xl border-2 border-amber-400 bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-100 p-5 text-center shadow-md dark:border-amber-500 dark:from-amber-950/70 dark:via-orange-950/60 dark:to-rose-950/50">
-                    {/* Confetti-style celebration dots */}
-                    <span className="absolute left-4 top-3 h-2.5 w-2.5 rounded-full bg-orange-500" />
-                    <span className="absolute right-6 top-4 h-3 w-3 rotate-45 rounded-xs bg-pink-500" />
-                    <span className="absolute bottom-4 left-8 h-2.5 w-2.5 rounded-full bg-green-500" />
-                    <span className="absolute bottom-3 right-8 h-3 w-3 rounded-full bg-amber-500" />
-
-                    <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md">
-                      <Sparkles className="h-7 w-7" />
-                    </div>
-                    <p className="text-lg font-extrabold text-stone-900 dark:text-amber-100">
-                      🎉{" "}
-                      {formatText(t.rewardUnlockedTitle, {
-                        reward: shop.reward_text,
-                      })}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-stone-700 dark:text-amber-200/90">
-                      {t.rewardUnlockedSubtitle}
-                    </p>
+                {/* Thin Smooth Progress Bar */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                    <span className="editorial-kicker">
+                      {t.stampsProgressLabel}
+                    </span>
+                    <span className="font-mono font-semibold text-[var(--text)]">
+                      {card.stamp_count}/{stampsRequired}
+                    </span>
                   </div>
-                ) : (
-                  <div className="space-y-2.5 rounded-2xl bg-[var(--bg-soft)] p-4">
-                    <p className="text-center text-base font-extrabold text-[var(--text-main)]">
-                      {remaining === 1
-                        ? formatText(t.purchasesLeftSingular, {
-                            reward: shop.reward_text,
-                          })
-                        : formatText(t.purchasesLeftPlural, {
-                            count: remaining,
-                            reward: shop.reward_text,
-                          })}
-                    </p>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-orange-500 to-green-500 transition-all duration-300"
-                        style={{ width: `${progressPercent}%` }}
-                      />
-                    </div>
+                  <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--border)]">
+                    <div
+                      className="h-full rounded-full transition-all duration-500 ease-out"
+                      style={{
+                        width: `${progressPercent}%`,
+                        backgroundColor: isUnlocked
+                          ? "var(--gold)"
+                          : "var(--accent)",
+                      }}
+                    />
                   </div>
-                )}
+                </div>
               </div>
 
-              {/* Coupon Tear Divider */}
+              {/* Ticket Cutout Divider */}
               <div className="ticket-divider" />
 
               {/* Crisp White QR Ticket Box */}
-              <div className="flex flex-col items-center p-5">
-                <div className="w-full rounded-3xl border-2 border-stone-200 bg-white p-5 text-center text-stone-900 shadow-xs">
-                  <p className="mb-3 text-base font-extrabold text-stone-900">
+              <div className="p-6 sm:p-8">
+                <div className="rounded-[18px] border border-[#1C1916]/12 bg-white p-6 text-center text-[#1C1916]">
+                  <p className="text-sm font-semibold text-[#1C1916]">
                     {t.showQrInstruction}
                   </p>
 
-                  <div className="inline-block rounded-2xl border border-stone-200 bg-white p-2">
+                  <div className="my-4 inline-block rounded-[14px] border border-[#1C1916]/10 bg-white p-2">
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
-                        alt="Customer Loyalty QR Code"
+                        alt="Customer loyalty QR code"
                         className="h-52 w-52"
                       />
                     ) : (
-                      <div className="flex h-52 w-52 items-center justify-center text-sm text-stone-400">
+                      <div className="flex h-52 w-52 items-center justify-center text-sm text-[#6F675E]">
                         {t.loading}
                       </div>
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={onCopyToken}
-                    className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-stone-100 px-3 py-1.5 font-mono text-xs font-semibold text-stone-600 hover:bg-stone-200"
-                  >
-                    <span>
-                      {t.qrTokenLabel}: {card.qr_token.slice(0, 12)}…
-                    </span>
-                    {copiedCode ? (
-                      <Check className="h-3.5 w-3.5 text-green-600" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={onCopyToken}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1C1916]/12 bg-[#F7F3EC] px-4 font-mono text-xs font-medium text-[#1C1916] hover:border-[#1C1916]/30"
+                    >
+                      <span>
+                        {t.qrTokenLabel}: {card.qr_token.slice(0, 12)}…
+                      </span>
+                      {copiedCode ? (
+                        <Check className="h-3.5 w-3.5 text-[#D9663B]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5 text-[#6F675E]" />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
-                <p className="mt-3 text-center text-xs font-medium text-[var(--text-muted)]">
+                <p className="mt-4 text-center text-xs text-[var(--muted)]">
                   {t.cardUpdatedOfflineNotice}
                 </p>
               </div>
             </section>
-          </>
+
+            {/* Turn on Notifications Banner */}
+            <InstallAndPushPrompt
+              cardView={cardView}
+              enablePush={enablePush}
+              enablingPush={enabling}
+              pushError={pushError}
+            />
+          </div>
         )}
 
         {activeTab === "offers" && (
-          <section className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Tag className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-              <h2 className="text-lg font-extrabold text-[var(--text-main)]">
-                {t.tabOffers} — {shop.name}
+          <section className="animate-editorial-in space-y-4">
+            <div>
+              <p className="editorial-kicker">{shop.name}</p>
+              <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
+                {t.tabOffers}
               </h2>
             </div>
 
             {offers.length === 0 ? (
-              <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-8 text-center shadow-sm">
-                <Gift className="mx-auto mb-3 h-12 w-12 text-amber-500" />
-                <p className="text-base font-extrabold text-[var(--text-main)]">
+              <div className="editorial-card px-6 py-12 text-center">
+                <Gift className="mx-auto mb-3 h-9 w-9 text-[var(--gold)]" />
+                <p className="font-editorial-display text-lg font-medium text-[var(--text)]">
                   {t.noCustomerOffersTitle}
                 </p>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {t.noCustomerOffersDesc}
                 </p>
               </div>
             ) : (
-              offers.map((offer, idx) => (
+              offers.map((offer) => (
                 <article
                   key={offer.id}
-                  className="overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] shadow-sm"
+                  className="editorial-card space-y-2 p-6"
                 >
-                  <div
-                    className={`flex items-center justify-between px-4 py-3 text-white ${
-                      idx % 2 === 0
-                        ? "bg-gradient-to-r from-orange-500 to-amber-500"
-                        : "bg-gradient-to-r from-rose-500 to-orange-500"
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2 text-sm font-extrabold">
-                      <Sparkles className="h-4 w-4" />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-editorial-display text-lg font-medium text-[var(--text)]">
                       {offer.title}
-                    </span>
-                    <span className="text-[11px] font-bold opacity-90">
+                    </h3>
+                    <span className="text-xs text-[var(--muted)]">
                       {formatIstDateTime(offer.created_at, lang)}
                     </span>
                   </div>
-                  <p className="whitespace-pre-line p-4 text-base leading-relaxed text-[var(--text-main)]">
+                  <p className="whitespace-pre-line text-base leading-relaxed text-[var(--muted)]">
                     {offer.message}
                   </p>
                 </article>
@@ -484,20 +467,22 @@ function LoyaltyCardInner({
         )}
 
         {activeTab === "settings" && (
-          <CardSettings
-            cardView={cardView}
-            onUpdated={setLiveCardView}
-            onEnablePushRequested={enablePush}
-          />
+          <div className="animate-editorial-in">
+            <CardSettings
+              cardView={cardView}
+              onUpdated={setLiveCardView}
+              onEnablePushRequested={enablePush}
+            />
+          </div>
         )}
       </main>
 
-      {/* Bottom Navigation Bar (3 Tabs: Card, Offers, Settings) */}
+      {/* Bottom 3-Tab Navigation */}
       <nav
         aria-label="Card Navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-warm)] bg-[var(--bg-card)]/95 backdrop-blur-md"
+        className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-2 py-1.5">
+        <div className="mx-auto grid max-w-[600px] grid-cols-3 gap-1 px-3 py-2">
           {(
             [
               { id: "card", label: t.tabCard, icon: Ticket, badge: 0 },
@@ -521,16 +506,16 @@ function LoyaltyCardInner({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-extrabold transition ${
+                className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-xs font-medium transition-colors ${
                   active
-                    ? "bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-                    : "text-[var(--text-muted)] hover:bg-[var(--bg-soft)]/60"
+                    ? "text-[var(--accent-text)]"
+                    : "text-[var(--muted)] hover:text-[var(--text)]"
                 }`}
               >
                 <div className="relative">
                   <item.icon className="h-5 w-5" />
                   {item.badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-600 px-1 text-[10px] font-bold text-white">
+                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-[var(--accent-fg)]">
                       {item.badge}
                     </span>
                   )}

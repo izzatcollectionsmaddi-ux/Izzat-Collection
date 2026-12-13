@@ -10,14 +10,11 @@ import {
   ExternalLink,
   Gift,
   Home,
-  KeyRound,
   Loader2,
   LogOut,
   QrCode,
   ScanLine,
   Settings,
-  Stamp,
-  Store,
   Tag,
   UserPlus,
   Users,
@@ -75,7 +72,6 @@ export function OwnerDashboardClient({
   const [posterOpen, setPosterOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Change password state inside Settings tab
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
@@ -185,8 +181,19 @@ export function OwnerDashboardClient({
     }
   }
 
+  const desktopTabs: Array<{
+    id: DashboardTab;
+    label: string;
+    icon: typeof Home;
+  }> = [
+    { id: "home", label: t.tabHome, icon: Home },
+    { id: "customers", label: t.tabCustomers, icon: Users },
+    { id: "offers", label: t.tabOffers, icon: Tag },
+    { id: "settings", label: t.tabOwnerSettings, icon: Settings },
+  ];
+
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] pb-28">
+    <div className="min-h-screen bg-[var(--bg)] pb-28 text-[var(--text)] md:pb-16">
       <AppHeader
         title={shop?.name || t.dashboardTitle}
         logoUrl={shop?.logo_url}
@@ -196,153 +203,167 @@ export function OwnerDashboardClient({
             type="button"
             onClick={handleSignOut}
             aria-label={t.signOut}
-            className="inline-flex h-[42px] items-center gap-1.5 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-card)] px-3 text-xs font-bold text-[var(--text-main)] hover:bg-[var(--bg-soft)]"
+            className="inline-flex h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
           >
-            <LogOut className="h-4 w-4 text-orange-600" />
+            <LogOut className="h-4 w-4 text-[var(--muted)]" />
             <span className="hidden sm:inline">{t.signOut}</span>
           </button>
         }
       />
 
-      <main className="mx-auto max-w-4xl space-y-5 px-4 pt-5">
+      <main className="mx-auto max-w-[1100px] space-y-8 px-4 pt-6 sm:px-6 sm:pt-10">
         {!shop ? (
-          <div className="mx-auto max-w-2xl space-y-4">
-            <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-              Signed in as {ownerEmail}. Fill in your shop details below to
-              start creating customer cards!
+          <div className="mx-auto max-w-2xl space-y-5">
+            <div className="editorial-card p-5 text-sm text-[var(--muted)]">
+              Signed in as <span className="font-medium text-[var(--text)]">{ownerEmail}</span>.
+              Set up your shop details to begin issuing cards.
             </div>
             <ShopSetupForm existingShop={null} onSaved={setShop} />
           </div>
         ) : (
           <>
+            {/* Desktop Horizontal Section Switcher */}
+            <div className="no-print hidden items-center justify-between gap-4 border-b border-[var(--border)] pb-4 md:flex">
+              <div className="flex items-center gap-2">
+                {desktopTabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
+                        active
+                          ? "bg-[var(--text)] text-[var(--bg)]"
+                          : "border border-transparent text-[var(--muted)] hover:border-[var(--border)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      <tab.icon className="h-4 w-4" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
+              >
+                <ScanLine className="h-4 w-4" />
+                <span>{t.scanCustomerCta}</span>
+              </button>
+            </div>
+
             {activeTab === "home" && (
-              <div className="space-y-5">
-                <section className="overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] shadow-md shadow-orange-950/5">
-                  <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 p-5 text-white">
-                    <div className="flex items-center gap-3.5">
-                      {shop.logo_url ? (
-                        <img
-                          src={shop.logo_url}
-                          alt={shop.name}
-                          className="h-14 w-14 shrink-0 rounded-2xl border-2 border-white/40 bg-white object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-white/40 bg-white/20">
-                          <Store className="h-7 w-7" />
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <h1 className="truncate text-xl font-extrabold">
-                          {shop.name}
-                        </h1>
-                        <p className="mt-0.5 text-sm font-bold text-amber-200">
-                          🎁 {shop.stamps_required} stamps → FREE{" "}
-                          {shop.reward_text}
-                        </p>
+              <div className="animate-editorial-in space-y-8">
+                {/* Editorial Shop Hero Card */}
+                <section className="editorial-card p-6 sm:p-8">
+                  <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                    <div className="space-y-3">
+                      <p className="editorial-kicker">{t.heroGreeting}</p>
+                      <h1 className="font-editorial-display text-3xl font-medium text-[var(--text)] sm:text-4xl">
+                        {shop.name}
+                      </h1>
+                      <div className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-3.5 py-1 text-xs font-semibold text-[var(--gold-fg)]">
+                        <Gift className="h-3.5 w-3.5" />
+                        <span>
+                          {shop.stamps_required} stamps → {shop.reward_text}
+                        </span>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-3 p-5">
-                    <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-3 sm:flex-row">
                       <button
                         type="button"
                         onClick={() => setScannerOpen(true)}
-                        className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-red-600 px-5 py-3.5 text-lg font-extrabold text-white shadow-lg shadow-orange-600/25 transition hover:from-orange-600 hover:to-red-700"
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[var(--accent)] px-7 text-base font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
                       >
-                        <ScanLine className="h-6 w-6" />
+                        <ScanLine className="h-5 w-5" />
                         <span>{t.scanCustomerCta}</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setNewCustomerOpen(true)}
-                        className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-orange-500 bg-[var(--bg-soft)] px-5 py-3.5 text-base font-extrabold text-orange-700 transition hover:bg-orange-100 dark:text-orange-300"
+                        className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-6 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
                       >
-                        <UserPlus className="h-5 w-5" />
+                        <UserPlus className="h-4 w-4" />
                         <span>{t.newCustomerCardButton}</span>
                       </button>
                     </div>
-
-                    {shop.allow_self_registration && (
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={handleCopyRegistrationLink}
-                          className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)] px-2 py-2 text-center text-xs font-extrabold text-[var(--text-main)]"
-                        >
-                          {copiedLink ? (
-                            <Check className="h-4 w-4 text-green-600" />
-                          ) : (
-                            <Copy className="h-4 w-4 text-orange-600" />
-                          )}
-                          <span className="leading-tight">
-                            {copiedLink ? t.copied : t.copyLink}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setPosterOpen(true)}
-                          className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)] px-2 py-2 text-center text-xs font-extrabold text-[var(--text-main)]"
-                        >
-                          <QrCode className="h-4 w-4 text-orange-600" />
-                          <span className="leading-tight">{t.viewPoster}</span>
-                        </button>
-
-                        <Link
-                          href={`/s/${shop.slug}`}
-                          target="_blank"
-                          className="flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg-soft)] px-2 py-2 text-center text-xs font-extrabold text-[var(--text-main)]"
-                        >
-                          <ExternalLink className="h-4 w-4 text-orange-600" />
-                          <span className="leading-tight">
-                            {t.openRegistrationPage}
-                          </span>
-                        </Link>
-                      </div>
-                    )}
                   </div>
+
+                  {shop.allow_self_registration && (
+                    <div className="mt-6 flex flex-wrap gap-2.5 border-t border-[var(--border)] pt-5">
+                      <button
+                        type="button"
+                        onClick={handleCopyRegistrationLink}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)]"
+                      >
+                        {copiedLink ? (
+                          <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        <span>{copiedLink ? t.copied : t.copyLink}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPosterOpen(true)}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)]"
+                      >
+                        <QrCode className="h-3.5 w-3.5" />
+                        <span>{t.viewPoster}</span>
+                      </button>
+
+                      <Link
+                        href={`/s/${shop.slug}`}
+                        target="_blank"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>{t.openRegistrationPage}</span>
+                      </Link>
+                    </div>
+                  )}
                 </section>
 
+                {/* Three Minimal Number Cards */}
                 {!hasLoadedOnce ? (
                   <StatsSkeleton />
                 ) : (
-                  <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     {[
                       {
                         label: t.statTotalCustomers,
                         value: stats.total_customers,
-                        icon: Users,
-                        bg: "bg-orange-100 text-orange-600 dark:bg-orange-950 dark:text-orange-300",
                       },
                       {
                         label: t.statStampsToday,
                         value: stats.stamps_today,
-                        icon: Stamp,
-                        bg: "bg-green-100 text-green-600 dark:bg-green-950 dark:text-green-300",
                       },
                       {
                         label: t.statRewardsRedeemed,
                         value: stats.rewards_redeemed,
-                        icon: Gift,
-                        bg: "bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-300",
+                        gold: true,
                       },
                     ].map((card) => (
                       <div
                         key={card.label}
-                        className="rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-3.5 shadow-xs sm:p-5"
+                        className="editorial-card flex flex-col justify-between p-6"
                       >
-                        <div
-                          className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl ${card.bg}`}
+                        <p className="editorial-kicker">{card.label}</p>
+                        <p
+                          className="font-editorial-display mt-4 text-4xl font-medium tracking-tight sm:text-5xl"
+                          style={
+                            card.gold
+                              ? { color: "var(--gold)" }
+                              : { color: "var(--text)" }
+                          }
                         >
-                          <card.icon className="h-5 w-5" />
-                        </div>
-                        <p className="mt-2.5 text-2xl font-black text-[var(--text-main)] sm:text-3xl">
                           {card.value}
-                        </p>
-                        <p className="mt-0.5 text-xs font-bold leading-tight text-[var(--text-muted)] sm:text-sm">
-                          {card.label}
                         </p>
                       </div>
                     ))}
@@ -367,25 +388,27 @@ export function OwnerDashboardClient({
             )}
 
             {activeTab === "customers" && (
-              <CustomerListSection
-                shop={shop}
-                customers={customers}
-                loading={!hasLoadedOnce}
-                stampsRequired={shop.stamps_required}
-                search={search}
-                sort={sort}
-                onSearchChange={setSearch}
-                onSortChange={setSort}
-                onResetCard={handleResetCard}
-                onNewCustomerClick={() => setNewCustomerOpen(true)}
-                onCustomersChanged={() => {
-                  void loadCustomers();
-                }}
-              />
+              <div className="animate-editorial-in">
+                <CustomerListSection
+                  shop={shop}
+                  customers={customers}
+                  loading={!hasLoadedOnce}
+                  stampsRequired={shop.stamps_required}
+                  search={search}
+                  sort={sort}
+                  onSearchChange={setSearch}
+                  onSortChange={setSort}
+                  onResetCard={handleResetCard}
+                  onNewCustomerClick={() => setNewCustomerOpen(true)}
+                  onCustomersChanged={() => {
+                    void loadCustomers();
+                  }}
+                />
+              </div>
             )}
 
             {activeTab === "offers" && (
-              <div className="space-y-5">
+              <div className="animate-editorial-in space-y-6">
                 <AnnouncementsSection shop={shop} />
                 <WhatsAppShareSection
                   shop={shop}
@@ -395,40 +418,34 @@ export function OwnerDashboardClient({
             )}
 
             {activeTab === "settings" && (
-              <div className="space-y-5">
+              <div className="animate-editorial-in space-y-6">
                 <ShopSetupForm existingShop={shop} onSaved={setShop} />
 
-                {/* Account, Change Password & Logout */}
-                <section className="space-y-4 rounded-3xl border border-[var(--border-warm)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <KeyRound className="h-5 w-5 text-orange-600" />
-                      <div>
-                        <h2 className="text-lg font-extrabold text-[var(--text-main)]">
-                          {t.changePasswordTitle}
-                        </h2>
-                        <p className="text-xs font-semibold text-[var(--text-muted)]">
-                          Signed in as {ownerEmail}
-                        </p>
-                      </div>
+                <section className="editorial-card space-y-5 p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="editorial-kicker">{ownerEmail}</p>
+                      <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
+                        {t.changePasswordTitle}
+                      </h2>
                     </div>
 
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 text-sm font-extrabold text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-red-500/30 px-5 text-sm font-semibold text-red-400 transition-colors hover:bg-red-500/10"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>{t.signOut}</span>
                     </button>
                   </div>
 
-                  <form onSubmit={handleChangePassword} className="space-y-3">
-                    <div className="grid gap-3 sm:grid-cols-2">
+                  <form onSubmit={handleChangePassword} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="change-pass"
-                          className="mb-1 block text-xs font-bold text-[var(--text-main)]"
+                          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
                         >
                           {t.newPasswordLabel}
                         </label>
@@ -440,13 +457,13 @@ export function OwnerDashboardClient({
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="Min 8 characters"
-                          className="min-h-[48px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+                          className="min-h-[48px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="change-pass-confirm"
-                          className="mb-1 block text-xs font-bold text-[var(--text-main)]"
+                          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
                         >
                           {t.confirmPasswordLabel}
                         </label>
@@ -458,20 +475,20 @@ export function OwnerDashboardClient({
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Repeat new password"
-                          className="min-h-[48px] w-full rounded-2xl border-2 border-[var(--border-warm)] bg-[var(--bg-card)] px-3.5 text-base text-[var(--text-main)] outline-none focus:border-orange-500"
+                          className="min-h-[48px] w-full rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]"
                         />
                       </div>
                     </div>
 
                     {passwordError && (
-                      <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-800">
+                      <p className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-400">
                         {passwordError}
                       </p>
                     )}
 
                     {passwordSaved && (
-                      <div className="flex items-center gap-2 rounded-xl bg-green-50 px-3 py-2 text-xs font-bold text-green-800">
-                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                      <div className="flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-xs font-medium text-[var(--text)]">
+                        <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" />
                         <span>{t.passwordUpdated}</span>
                       </div>
                     )}
@@ -479,7 +496,7 @@ export function OwnerDashboardClient({
                     <button
                       type="submit"
                       disabled={passwordBusy}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[var(--bg-soft)] px-5 text-sm font-extrabold text-[var(--text-main)] ring-1 ring-[var(--border-warm)] hover:bg-orange-100/70 disabled:opacity-60"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--border)] px-6 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-60"
                     >
                       {passwordBusy && (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -491,19 +508,19 @@ export function OwnerDashboardClient({
               </div>
             )}
 
-            {/* Bottom Navigation Bar: Home | Customers | Scan (center) | Offers | Settings */}
+            {/* Mobile Bottom Navigation Bar */}
             <nav
               aria-label="Shop Navigation"
-              className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-warm)] bg-[var(--bg-card)]/95 backdrop-blur-md"
+              className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden"
             >
-              <div className="mx-auto grid max-w-2xl grid-cols-5 items-end gap-1 px-1.5 pb-1.5 pt-1">
+              <div className="mx-auto grid max-w-lg grid-cols-5 items-end gap-1 px-2 pb-2 pt-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab("home")}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-colors ${
                     activeTab === "home"
-                      ? "bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-                      : "text-[var(--text-muted)]"
+                      ? "text-[var(--accent-text)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
                   <Home className="h-5 w-5" />
@@ -513,10 +530,10 @@ export function OwnerDashboardClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("customers")}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-colors ${
                     activeTab === "customers"
-                      ? "bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-                      : "text-[var(--text-muted)]"
+                      ? "text-[var(--accent-text)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
                   <Users className="h-5 w-5" />
@@ -528,22 +545,22 @@ export function OwnerDashboardClient({
                     type="button"
                     onClick={() => setScannerOpen(true)}
                     aria-label={t.tabScan}
-                    className="-mt-6 flex h-16 w-16 flex-col items-center justify-center rounded-full border-4 border-[var(--bg-app)] bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-xl shadow-orange-600/35 transition hover:from-orange-600 hover:to-red-700 active:scale-95"
+                    className="-mt-6 flex h-14 w-14 flex-col items-center justify-center rounded-full border-4 border-[var(--bg)] bg-[var(--accent)] text-[var(--accent-fg)] transition-transform active:scale-95"
                   >
-                    <ScanLine className="h-6 w-6" />
-                    <span className="mt-0.5 text-[10px] font-black leading-none">
-                      {t.tabScan}
-                    </span>
+                    <ScanLine className="h-5 w-5" />
                   </button>
+                  <span className="mt-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                    {t.tabScan}
+                  </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab("offers")}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-colors ${
                     activeTab === "offers"
-                      ? "bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-                      : "text-[var(--text-muted)]"
+                      ? "text-[var(--accent-text)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
                   <Tag className="h-5 w-5" />
@@ -553,10 +570,10 @@ export function OwnerDashboardClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("settings")}
-                  className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${
+                  className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium transition-colors ${
                     activeTab === "settings"
-                      ? "bg-orange-50 text-orange-600 dark:bg-orange-950/50 dark:text-orange-400"
-                      : "text-[var(--text-muted)]"
+                      ? "text-[var(--accent-text)]"
+                      : "text-[var(--muted)]"
                   }`}
                 >
                   <Settings className="h-5 w-5" />

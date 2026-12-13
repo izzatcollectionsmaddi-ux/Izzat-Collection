@@ -1,6 +1,5 @@
-const CACHE_NAME = "shopcard-pwa-v1";
+const CACHE_NAME = "shopcard-pwa-v2";
 const PRECACHE_URLS = [
-  "/",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -31,9 +30,19 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function isLocalHostname(hostname) {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]"
+  );
+}
+
 function shouldCacheRequest(url) {
   if (url.origin !== self.location.origin) return false;
   const p = url.pathname;
+  const isLocal = isLocalHostname(url.hostname);
+
   if (
     p.startsWith("/api/owner") ||
     p.startsWith("/api/cron") ||
@@ -41,13 +50,25 @@ function shouldCacheRequest(url) {
   ) {
     return false;
   }
+
+  // Never cache Next.js dev/Turbopack chunks or owner pages on localhost so
+  // hot-reloaded modules never collide with stale cached chunk factories.
+  if (isLocal) {
+    if (p.startsWith("/_next/")) return false;
+    return (
+      p.startsWith("/c/") ||
+      p.startsWith("/api/customers/card/") ||
+      p.startsWith("/icons/") ||
+      p === "/manifest.webmanifest"
+    );
+  }
+
   return (
     p.startsWith("/c/") ||
     p.startsWith("/s/") ||
     p.startsWith("/api/customers/card/") ||
     p.startsWith("/_next/static/") ||
     p.startsWith("/icons/") ||
-    p === "/" ||
     p === "/manifest.webmanifest"
   );
 }
@@ -59,12 +80,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (!shouldCacheRequest(url)) return;
 
-  const isStatic =
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname === "/manifest.webmanifest";
+  const isLocal = isLocalHostname(url.hostname);
+  const isImmutableStatic =
+    !isLocal &&
+    (url.pathname.startsWith("/_next/static/") ||
+      url.pathname.startsWith("/icons/") ||
+      url.pathname === "/manifest.webmanifest");
 
-  if (isStatic) {
+  if (isImmutableStatic) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
@@ -81,7 +104,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for customer cards & pages
+  // Network-first with offline cache fallback for customer cards & icons
   event.respondWith(
     fetch(request)
       .then((response) => {
