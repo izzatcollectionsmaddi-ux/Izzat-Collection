@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  BellRing,
   Check,
   ChevronRight,
   Copy,
@@ -108,6 +109,7 @@ export function CustomerListSection({
   const [deleteBusy, setDeleteBusy] = useState(false);
 
   const [sendingCardEmail, setSendingCardEmail] = useState(false);
+  const [testingPush, setTestingPush] = useState(false);
   const [cardEmailStatus, setCardEmailStatus] = useState<string | null>(null);
   const [copiedCardLink, setCopiedCardLink] = useState(false);
 
@@ -237,6 +239,30 @@ export function CustomerListSection({
       setCardEmailStatus("Network error while sending email.");
     } finally {
       setSendingCardEmail(false);
+    }
+  }
+
+  async function handleSendTestPush() {
+    if (!selectedCustomer) return;
+    setTestingPush(true);
+    setCardEmailStatus(null);
+    try {
+      const res = await fetch(
+        `/api/owner/customers/${encodeURIComponent(
+          selectedCustomer.customer_id
+        )}/test-push`,
+        { method: "POST" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setCardEmailStatus(data.error || "Could not send phone alert.");
+      } else {
+        setCardEmailStatus("Test phone alert sent!");
+      }
+    } catch {
+      setCardEmailStatus("Network error while sending phone alert.");
+    } finally {
+      setTestingPush(false);
     }
   }
 
@@ -573,6 +599,34 @@ export function CustomerListSection({
                         : t.neverVisited}
                     </p>
                   </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs">
+                  <span className="text-[var(--muted)]">
+                    Phone alerts:{" "}
+                    <strong className="font-semibold text-[var(--text)]">
+                      {selectedCustomer.push_enabled &&
+                      selectedCustomer.has_push_subscription
+                        ? "Active"
+                        : "Off"}
+                    </strong>
+                  </span>
+                  {selectedCustomer.push_enabled &&
+                    selectedCustomer.has_push_subscription && (
+                      <button
+                        type="button"
+                        disabled={testingPush}
+                        onClick={handleSendTestPush}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-60"
+                      >
+                        {testingPush ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <BellRing className="h-3 w-3 text-[var(--accent-text)]" />
+                        )}
+                        <span>{testingPush ? "Sending..." : "Test alert"}</span>
+                      </button>
+                    )}
                 </div>
 
                 {selectedCustomer.stamp_count >= stampsRequired && (

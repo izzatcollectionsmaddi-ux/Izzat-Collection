@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Settings,
   Sparkles,
-  Store,
   Tag,
   Ticket,
   WifiOff,
@@ -16,6 +15,7 @@ import {
 import QRCode from "qrcode";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { formatText, useTranslation } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import {
   setLocalStorageItem,
   useLocalStorageValue,
@@ -153,6 +153,28 @@ export function LoyaltyCardView({
     }
   }, [token]);
 
+  // Keep Home Screen / suspended browser tabs synced with live server card state
+  useEffect(() => {
+    const syncWhenVisible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        void fetch(`/api/customers/card/${encodeURIComponent(token)}`, {
+          cache: "no-store",
+        })
+          .then((res) => (res.ok ? (res.json() as Promise<CustomerCardView>) : null))
+          .then((fresh) => {
+            if (fresh) setLiveCardView(fresh);
+          })
+          .catch(() => {});
+      }
+    };
+    window.addEventListener("focus", syncWhenVisible);
+    document.addEventListener("visibilitychange", syncWhenVisible);
+    return () => {
+      window.removeEventListener("focus", syncWhenVisible);
+      document.removeEventListener("visibilitychange", syncWhenVisible);
+    };
+  }, [token]);
+
   async function handleCopyToken() {
     if (!cardView) return;
     try {
@@ -227,6 +249,38 @@ function LoyaltyCardInner({
   const [activeTab, setActiveTab] = useState<CardTab>("card");
   const { card, customer, shop } = cardView;
 
+  const seenOffersKey = `shopcard_seen_offers_${shop.id}`;
+  const seenOffersRaw = useLocalStorageValue(seenOffersKey, "[]");
+  const seenOfferIds = useMemo(() => {
+    if (!seenOffersRaw) return new Set<string>();
+    try {
+      const parsed = JSON.parse(seenOffersRaw);
+      return Array.isArray(parsed) ? new Set<string>(parsed) : new Set<string>();
+    } catch {
+      return new Set<string>();
+    }
+  }, [seenOffersRaw]);
+
+  const unreadOffersCount = useMemo(
+    () => offers.filter((offer) => !seenOfferIds.has(offer.id)).length,
+    [offers, seenOfferIds]
+  );
+
+  const markOffersAsSeen = useCallback(() => {
+    if (offers.length === 0) return;
+    const merged = Array.from(
+      new Set([...seenOfferIds, ...offers.map((offer) => offer.id)])
+    ).slice(-50);
+    setLocalStorageItem(seenOffersKey, JSON.stringify(merged));
+  }, [offers, seenOfferIds, seenOffersKey]);
+
+  const handleSelectTab = (tab: CardTab) => {
+    setActiveTab(tab);
+    if (tab === "offers") {
+      markOffersAsSeen();
+    }
+  };
+
   const stampsRequired = shop.stamps_required || 5;
   const remaining = Math.max(0, stampsRequired - card.stamp_count);
   const isUnlocked = card.stamp_count >= stampsRequired;
@@ -268,23 +322,15 @@ function LoyaltyCardInner({
 
         {activeTab === "card" && (
           <div className="animate-editorial-in space-y-6">
-            {/* Hero Editorial Coupon Ticket */}
             <section className="editorial-card overflow-hidden">
-              {/* Top Shop Masthead */}
               <div className="space-y-5 p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 items-center gap-3.5">
-                    {shop.logo_url ? (
-                      <img
-                        src={shop.logo_url}
-                        alt={shop.name}
-                        className="h-12 w-12 shrink-0 rounded-full border border-[var(--border)] object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
-                        <Store className="h-5 w-5" />
-                      </div>
-                    )}
+                    <img
+                      src={shop.logo_url || BRAND_EMBLEM_PATH}
+                      alt={shop.name}
+                      className="h-12 w-12 shrink-0 rounded-full border border-[var(--border)] object-cover"
+                    />
                     <div className="min-w-0">
                       <p className="editorial-kicker">{t.loyaltyCardLabel}</p>
                       <p className="truncate text-base font-semibold text-[var(--text)]">
@@ -307,7 +353,6 @@ function LoyaltyCardInner({
                   </button>
                 </div>
 
-                {/* Large Hero Headline */}
                 <div className="space-y-3 pt-1">
                   {isUnlocked && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 py-1 text-xs font-semibold text-[var(--gold-fg)]">
@@ -334,7 +379,6 @@ function LoyaltyCardInner({
                   )}
                 </div>
 
-                {/* 5 Connected Stamp Circles */}
                 <div className="pt-2">
                   <StampTrack
                     stampCount={card.stamp_count}
@@ -342,7 +386,6 @@ function LoyaltyCardInner({
                   />
                 </div>
 
-                {/* Thin Smooth Progress Bar */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between text-xs text-[var(--muted)]">
                     <span className="editorial-kicker">
@@ -366,10 +409,8 @@ function LoyaltyCardInner({
                 </div>
               </div>
 
-              {/* Ticket Cutout Divider */}
               <div className="ticket-divider" />
 
-              {/* Crisp White QR Ticket Box */}
               <div className="p-6 sm:p-8">
                 <div className="rounded-[18px] border border-[#1C1916]/12 bg-white p-6 text-center text-[#1C1916]">
                   <p className="text-sm font-semibold text-[#1C1916]">
@@ -414,7 +455,6 @@ function LoyaltyCardInner({
               </div>
             </section>
 
-            {/* Turn on Notifications Banner */}
             <InstallAndPushPrompt
               cardView={cardView}
               enablePush={enablePush}
@@ -472,12 +512,13 @@ function LoyaltyCardInner({
               cardView={cardView}
               onUpdated={setLiveCardView}
               onEnablePushRequested={enablePush}
+              enablingPush={enabling}
+              pushError={pushError}
             />
           </div>
         )}
       </main>
 
-      {/* Bottom 3-Tab Navigation */}
       <nav
         aria-label="Card Navigation"
         className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md"
@@ -490,7 +531,7 @@ function LoyaltyCardInner({
                 id: "offers",
                 label: t.tabOffers,
                 icon: Tag,
-                badge: offers.length,
+                badge: unreadOffersCount,
               },
               {
                 id: "settings",
@@ -505,7 +546,7 @@ function LoyaltyCardInner({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-full text-xs font-medium transition-colors ${
                   active
                     ? "text-[var(--accent-text)]"

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { AlertTriangle, Store } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { RegistrationForm } from "@/components/customer/RegistrationForm";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isValidSlug } from "@/lib/validation";
@@ -84,17 +85,11 @@ export default async function ShopRegistrationPage({
         />
         <main className="mx-auto max-w-[1100px] px-5 py-16">
           <div className="editorial-card mx-auto max-w-md p-8 text-center">
-            {shop.logo_url ? (
-              <img
-                src={shop.logo_url}
-                alt={shop.name}
-                className="mx-auto mb-5 h-16 w-16 rounded-full border border-[var(--border)] object-cover"
-              />
-            ) : (
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
-                <Store className="h-7 w-7" />
-              </div>
-            )}
+            <img
+              src={shop.logo_url || BRAND_EMBLEM_PATH}
+              alt={shop.name}
+              className="mx-auto mb-5 h-16 w-16 rounded-full border border-[var(--border)] object-cover"
+            />
             <p className="editorial-kicker">Loyalty card</p>
             <h1 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
               {shop.name}

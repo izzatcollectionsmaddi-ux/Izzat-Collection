@@ -10,10 +10,10 @@ import {
   Loader2,
   Mail,
   QrCode,
-  Store,
 } from "lucide-react";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { formatText, useTranslation } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import {
   setLocalStorageItem,
   useLocalStorageValue,
@@ -148,17 +148,11 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
 
         <div className="animate-editorial-in editorial-card p-6 sm:p-8">
           <div className="flex items-center gap-4 border-b border-[var(--border)] pb-5">
-            {shop.logo_url ? (
-              <img
-                src={shop.logo_url}
-                alt={shop.name}
-                className="h-14 w-14 shrink-0 rounded-full border border-[var(--border)] object-cover"
-              />
-            ) : (
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]">
-                <Store className="h-6 w-6" />
-              </div>
-            )}
+            <img
+              src={shop.logo_url || BRAND_EMBLEM_PATH}
+              alt={shop.name}
+              className="h-14 w-14 shrink-0 rounded-full border border-[var(--border)] object-cover"
+            />
             <div className="min-w-0">
               <p className="editorial-kicker">{t.joinLoyaltyTitle}</p>
               <h1 className="font-editorial-display truncate text-2xl font-medium text-[var(--text)]">

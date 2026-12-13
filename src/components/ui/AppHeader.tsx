@@ -4,42 +4,8 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import { useTheme } from "./ThemeContext";
-
-function EditorialMark() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <rect
-        x="2"
-        y="5"
-        width="20"
-        height="16"
-        rx="4"
-        stroke="currentColor"
-        strokeOpacity="0.45"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="6"
-        y="7"
-        width="20"
-        height="16"
-        rx="4"
-        fill="var(--surface)"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <circle cx="20" cy="15" r="3" fill="var(--accent)" />
-    </svg>
-  );
-}
 
 export function AppHeader({
   rightSlot,
@@ -77,15 +43,11 @@ export function AppHeader({
           href={homeHref}
           className="flex min-h-[48px] min-w-0 items-center gap-2.5 text-[var(--text)] transition-opacity hover:opacity-85"
         >
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={title || t.appName}
-              className="h-9 w-9 shrink-0 rounded-full border border-[var(--border)] object-cover"
-            />
-          ) : (
-            <EditorialMark />
-          )}
+          <img
+            src={logoUrl || BRAND_EMBLEM_PATH}
+            alt={title || t.appName}
+            className="h-9 w-9 shrink-0 rounded-full border border-[var(--border)] object-cover"
+          />
           <span className="truncate font-editorial-display text-lg font-semibold tracking-tight sm:text-xl">
             {title || t.appName}
           </span>

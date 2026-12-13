@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Store, Upload } from "lucide-react";
+import { Check, Loader2, Upload } from "lucide-react";
 import { formatText, useTranslation } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import { slugifyShopName } from "@/lib/validation";
 import type { ReminderEmailFrequency, Shop } from "@/types/database";
 
@@ -218,15 +219,11 @@ export function ShopSetupForm({
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg)]">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt="Shop logo preview"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <Store className="h-6 w-6 text-[var(--muted)]" />
-            )}
+            <img
+              src={logoUrl || BRAND_EMBLEM_PATH}
+              alt="Shop logo preview"
+              className="h-full w-full object-cover"
+            />
           </div>
 
           <div className="flex flex-1 flex-col gap-2.5 sm:flex-row">

@@ -208,12 +208,15 @@ export function QrScannerModal({
             }
           : null
       );
+      const pushNote = data.notifications?.pushSent
+        ? "Phone alert sent."
+        : "Customer has phone alerts off.";
       setSuccessMsg(
         data.unlockedReward
           ? `${t.stampAddedSuccess} — ${formatText(t.rewardUnlockedTitle, {
               reward: preview.rewardText,
-            })}`
-          : `${t.stampAddedSuccess} (${data.stampCount}/${data.stampsRequired})`
+            })} (${pushNote})`
+          : `${t.stampAddedSuccess} (${data.stampCount}/${data.stampsRequired}) · ${pushNote}`
       );
       onCardUpdated();
     } catch {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import { getCustomerCardViewByToken } from "@/lib/cards";
 
 export async function GET(
@@ -7,7 +8,8 @@ export async function GET(
 ) {
   const { token } = await context.params;
   const view = await getCustomerCardViewByToken(token);
-  const shopName = view?.shop.name ?? "ShopCard";
+  const shopName = view?.shop.name ?? "Izzat Collections";
+  const iconUrl = view?.shop.logo_url?.trim() || BRAND_EMBLEM_PATH;
 
   const manifest = {
     name: `${shopName} Loyalty Card`,
@@ -19,24 +21,14 @@ export async function GET(
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#fafaf9",
-    theme_color: "#059669",
+    background_color: "#F7F3EC",
+    theme_color: "#D9663B",
     icons: [
       {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
+        src: iconUrl,
+        sizes: "1254x1254",
         type: "image/png",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
-      {
-        src: "/icons/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
+        purpose: "any maskable",
       },
     ],
   };

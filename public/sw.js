@@ -1,9 +1,6 @@
-const CACHE_NAME = "shopcard-pwa-v2";
-const PRECACHE_URLS = [
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-];
+const CACHE_NAME = "shopcard-pwa-v3";
+const BRAND_EMBLEM = "/Izzat%20Collections%20Luxury%20Fashion%20Emblem.png";
+const PRECACHE_URLS = ["/manifest.webmanifest", BRAND_EMBLEM];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -51,15 +48,17 @@ function shouldCacheRequest(url) {
     return false;
   }
 
-  // Never cache Next.js dev/Turbopack chunks or owner pages on localhost so
-  // hot-reloaded modules never collide with stale cached chunk factories.
+  const isBrandAsset =
+    p === "/manifest.webmanifest" ||
+    p === BRAND_EMBLEM ||
+    p === "/Izzat Collections Luxury Fashion Emblem.png";
+
   if (isLocal) {
     if (p.startsWith("/_next/")) return false;
     return (
       p.startsWith("/c/") ||
       p.startsWith("/api/customers/card/") ||
-      p.startsWith("/icons/") ||
-      p === "/manifest.webmanifest"
+      isBrandAsset
     );
   }
 
@@ -68,8 +67,7 @@ function shouldCacheRequest(url) {
     p.startsWith("/s/") ||
     p.startsWith("/api/customers/card/") ||
     p.startsWith("/_next/static/") ||
-    p.startsWith("/icons/") ||
-    p === "/manifest.webmanifest"
+    isBrandAsset
   );
 }
 
@@ -84,7 +82,7 @@ self.addEventListener("fetch", (event) => {
   const isImmutableStatic =
     !isLocal &&
     (url.pathname.startsWith("/_next/static/") ||
-      url.pathname.startsWith("/icons/") ||
+      url.pathname === BRAND_EMBLEM ||
       url.pathname === "/manifest.webmanifest");
 
   if (isImmutableStatic) {
@@ -104,7 +102,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with offline cache fallback for customer cards & icons
+  // Network-first with offline cache fallback
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -120,11 +118,11 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "ShopCard Loyalty",
+    title: "Izzat Collections Loyalty",
     body: "You have a new loyalty card update!",
     url: "/",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    icon: BRAND_EMBLEM,
+    badge: BRAND_EMBLEM,
     tag: "shopcard-update",
   };
 
@@ -140,8 +138,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: payload.icon || "/icons/icon-192.png",
-      badge: payload.badge || "/icons/icon-192.png",
+      icon: payload.icon || BRAND_EMBLEM,
+      badge: payload.badge || BRAND_EMBLEM,
       tag: payload.tag || "shopcard-update",
       data: { url: payload.url || "/" },
     })

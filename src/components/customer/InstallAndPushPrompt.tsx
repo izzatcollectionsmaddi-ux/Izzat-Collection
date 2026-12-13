@@ -10,6 +10,7 @@ import {
   Share,
 } from "lucide-react";
 import { useTranslation } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import type { CustomerCardView } from "@/types/database";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -29,6 +30,22 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
+}
+
+export async function unsubscribeBrowserPush(): Promise<void> {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    return;
+  }
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("/sw.js")
+      ?? (await navigator.serviceWorker.ready);
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (subscription) {
+      await subscription.unsubscribe();
+    }
+  } catch {
+    // Ignore browser pushManager unsubscribe failures
+  }
 }
 
 function subscribeEmpty() {
@@ -69,7 +86,9 @@ export function useWebPushSubscriber({
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
       return;
     }
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .catch(() => {});
   }, []);
 
   const enablePush = useCallback(async () => {
@@ -100,7 +119,9 @@ export function useWebPushSubscriber({
         return;
       }
 
-      const registration = await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.register("/sw.js", {
+        updateViaCache: "none",
+      });
       await navigator.serviceWorker.ready;
 
       let subscription = await registration.pushManager.getSubscription();
@@ -131,6 +152,18 @@ export function useWebPushSubscriber({
 
       const updated = (await res.json()) as CustomerCardView;
       onUpdated(updated);
+
+      // Show immediate device confirmation so user knows OS alerts are active
+      try {
+        await registration.showNotification(cardView.shop.name, {
+          body: "Phone notifications are now on for your loyalty card.",
+          icon: BRAND_EMBLEM_PATH,
+          badge: BRAND_EMBLEM_PATH,
+          tag: `enabled-${cardView.shop.id}`,
+        });
+      } catch {
+        // Ignore if browser restricts direct SW notification outside push event
+      }
     } catch (err) {
       setPushError(
         err instanceof Error
@@ -142,13 +175,15 @@ export function useWebPushSubscriber({
     }
   }, [
     cardView.card.qr_token,
+    cardView.shop.id,
+    cardView.shop.name,
     onUpdated,
     t.pushBlockedHelp,
     t.pushUnsupportedNote,
     vapidPublicKey,
   ]);
 
-  return { enablePush, enabling, pushError };
+  return { enablePush, enabling, pushError, clearPushError: () => setPushError(null) };
 }
 
 export function InstallAndPushPrompt({
@@ -231,7 +266,8 @@ export function InstallAndPushPrompt({
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--text)]">
                     <Share className="h-3.5 w-3.5" /> {t.installAppIosTitle}:{" "}
                   </span>
-                  {t.installAppIosDesc}
+                  Open in Safari, tap Share → Add to Home Screen, then open the
+                  saved icon to enable notifications.
                 </div>
               )}
 

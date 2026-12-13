@@ -127,7 +127,9 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
       }
 
       setResultMsg(
-        `Sent: ${data.pushSentCount} phone alerts, ${data.emailSentCount} emails.`
+        data.pushSentCount === 0
+          ? `Sent ${data.emailSentCount} emails. 0 phone alerts sent (customers must open their card and tap Turn on notifications; on iPhone use Share → Add to Home Screen first).`
+          : `Sent: ${data.pushSentCount} phone alerts, ${data.emailSentCount} emails.`
       );
       await fetchHistory();
     } catch {

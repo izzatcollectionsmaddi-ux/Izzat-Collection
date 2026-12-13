@@ -1,28 +1,29 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/ui/ThemeContext";
 import { LanguageProvider } from "@/i18n/context";
+import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import { fontVariablesClassName } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "ShopCard — Digital Loyalty Cards for Shops",
-    template: "%s | ShopCard",
+    default: "Izzat Collections — Loyalty Card",
+    template: "%s | Izzat Collections",
   },
   description:
-    "Editorial digital stamp cards for local shops. Create customer cards, scan at billing, and celebrate every free gift.",
+    "Digital stamp loyalty cards and rewards for Izzat Collections.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ShopCard",
+    title: "Izzat Collections",
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: BRAND_EMBLEM_PATH, sizes: "1254x1254", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    shortcut: [{ url: BRAND_EMBLEM_PATH }],
+    apple: [{ url: BRAND_EMBLEM_PATH, sizes: "1254x1254", type: "image/png" }],
   },
 };
 
