@@ -133,7 +133,7 @@ export const en: TranslationDictionary = {
     "When off, /s/{slug} asks customers to let the shop create their card.",
   reminderFrequencyLabel: "Email reminder cadence",
   frequencyWeekly: "Once a week (saves daily emails)",
-  frequencyDaily: "Every day (10:00 AM)",
+  frequencyDaily: "Every day (10:30 AM IST — Push + Email)",
   dailyEmailCapLabel: "Daily email cap",
   saveShopSettings: "Save settings",
   shareShopTitle: "Counter QR poster",

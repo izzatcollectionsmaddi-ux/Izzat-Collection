@@ -34,7 +34,7 @@ export function ShopSetupForm({
   );
   const [reminderFrequency, setReminderFrequency] =
     useState<ReminderEmailFrequency>(
-      existingShop?.reminder_email_frequency ?? "weekly"
+      existingShop?.reminder_email_frequency ?? "daily"
     );
   const [dailyEmailCap, setDailyEmailCap] = useState(
     existingShop?.daily_email_cap ?? 100

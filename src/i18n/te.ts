@@ -133,7 +133,7 @@ export const te: TranslationDictionary = {
     "ఆఫ్‌లో ఉంటే /s/{slug} పేజీలో షాప్ వారిని అడగమని చూపుతుంది.",
   reminderFrequencyLabel: "ఇమెయిల్ రిమైండర్ ఫ్రీక్వెన్సీ",
   frequencyWeekly: "వారానికి ఒకసారి (ఉచిత ఇమెయిల్లు ఆదా అవుతాయి)",
-  frequencyDaily: "ప్రతి రోజు (ఉదయం 10:00)",
+  frequencyDaily: "ప్రతి రోజు (ఉదయం 10:30 IST — ఫోన్ + ఇమెయిల్)",
   dailyEmailCapLabel: "రోజువారీ ఇమెయిల్ పరిమితి",
   saveShopSettings: "సెట్టింగ్స్ సేవ్ చేయి",
   shareShopTitle: "కౌంటర్ QR పోస్టర్",

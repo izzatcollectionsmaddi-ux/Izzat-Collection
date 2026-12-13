@@ -30,6 +30,7 @@ export async function runDailyRemindersCron(params: {
   admin: SupabaseClient;
   origin?: string;
   now?: Date;
+  shopId?: string;
 }): Promise<{
   eligibleCards: number;
   pushSent: number;
@@ -39,14 +40,14 @@ export async function runDailyRemindersCron(params: {
   skippedEmailCap: number;
   expiredSubscriptionsRemoved: number;
 }> {
-  const { admin, origin, now = new Date() } = params;
+  const { admin, origin, now = new Date(), shopId } = params;
   const { startIso, endIso } = getIstDayBoundsUtc(now);
   const weeklyCutoffIso = new Date(
     now.getTime() - WEEKLY_LOOKBACK_HOURS * 60 * 60 * 1000
   ).toISOString();
 
   // Fetch all cards with at least 1 stamp
-  const { data: cardsRaw, error: cardsErr } = await admin
+  let cardsQuery = admin
     .from("cards")
     .select(
       `
@@ -58,6 +59,12 @@ export async function runDailyRemindersCron(params: {
     `
     )
     .gte("stamp_count", 1);
+
+  if (shopId) {
+    cardsQuery = cardsQuery.eq("shop_id", shopId);
+  }
+
+  const { data: cardsRaw, error: cardsErr } = await cardsQuery;
 
   if (cardsErr || !cardsRaw) {
     throw new Error("Failed to query cards for daily reminders");
@@ -81,10 +88,12 @@ export async function runDailyRemindersCron(params: {
     };
   }
 
-  // Gather customer IDs already notified today in IST (any sent notification)
+  // Gather customer IDs who already received a daily reminder today in IST
+  // (do not let stamp/offer/test logs suppress today's scheduled reminder)
   const { data: todaysLogs } = await admin
     .from("notification_log")
     .select("customer_id")
+    .eq("type", "reminder")
     .eq("status", "sent")
     .gte("sent_at", startIso)
     .lt("sent_at", endIso);

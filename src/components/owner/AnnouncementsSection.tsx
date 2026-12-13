@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  BellRing,
   CheckCircle2,
   Loader2,
   Send,
@@ -74,6 +75,10 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
   const [error, setError] = useState<string | null>(null);
   const [resultMsg, setResultMsg] = useState<string | null>(null);
 
+  const [reminderBusy, setReminderBusy] = useState(false);
+  const [reminderError, setReminderError] = useState<string | null>(null);
+  const [reminderResult, setReminderResult] = useState<string | null>(null);
+
   const fetchHistory = useCallback(async () => {
     try {
       const res = await fetch("/api/owner/announcements", {
@@ -136,6 +141,35 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
       setError("No internet connection. Please try again.");
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleSendDailyRemindersNow() {
+    setReminderBusy(true);
+    setReminderError(null);
+    setReminderResult(null);
+    try {
+      const res = await fetch("/api/owner/reminders", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setReminderError(data.error || "Could not send daily reminders.");
+        return;
+      }
+      setReminderResult(
+        `Eligible (1-${Math.max(1, shop.stamps_required - 1)} stamps): ${
+          data.eligibleCards
+        } · Phone alerts sent: ${data.pushSent} · Emails sent: ${
+          data.emailSent
+        }${
+          data.skippedAlreadyNotifiedToday
+            ? ` · Already sent today: ${data.skippedAlreadyNotifiedToday}`
+            : ""
+        }`
+      );
+    } catch {
+      setReminderError("No internet connection. Please try again.");
+    } finally {
+      setReminderBusy(false);
     }
   }
 
@@ -341,6 +375,54 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="editorial-card space-y-4 p-6 sm:p-8">
+        <div>
+          <p className="editorial-kicker">Daily Reminders · 10:30 AM IST</p>
+          <h3 className="font-editorial-display mt-1 text-xl font-medium text-[var(--text)]">
+            Automatic stamp reminders
+          </h3>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Runs automatically around 10:30 AM IST for customers with 1 to{" "}
+            {Math.max(1, shop.stamps_required - 1)} stamps (mode:{" "}
+            <strong className="font-semibold text-[var(--text)]">
+              {shop.reminder_email_frequency}
+            </strong>
+            ). You can also send today&apos;s batch right now.
+          </p>
+        </div>
+
+        {reminderError && (
+          <div className="rounded-[14px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-400">
+            {reminderError}
+          </div>
+        )}
+
+        {reminderResult && (
+          <div className="flex items-center gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <span>{reminderResult}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          disabled={reminderBusy}
+          onClick={handleSendDailyRemindersNow}
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-6 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-60"
+        >
+          {reminderBusy ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <BellRing className="h-4 w-4 text-[var(--accent-text)]" />
+          )}
+          <span>
+            {reminderBusy
+              ? "Sending reminders..."
+              : "Send daily reminders now"}
+          </span>
+        </button>
       </section>
     </div>
   );

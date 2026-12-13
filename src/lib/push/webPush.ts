@@ -88,7 +88,10 @@ export async function sendWebPushToCustomer(params: {
   const sub = customer.push_subscription as PushSubscriptionJSON;
 
   try {
-    await sendNotification(sub, JSON.stringify(payload));
+    await sendNotification(sub, JSON.stringify(payload), {
+      TTL: 86400,
+      urgency: "high",
+    });
     await logNotification(admin, {
       customerId: customer.id,
       type,

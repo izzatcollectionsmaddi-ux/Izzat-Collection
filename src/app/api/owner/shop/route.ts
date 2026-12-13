@@ -26,7 +26,7 @@ function parseShopInput(body: Record<string, unknown>, isCreate: boolean) {
     typeof body.whatsapp_link === "string" ? body.whatsapp_link : null
   );
   const reminderFrequency =
-    body.reminder_email_frequency === "daily" ? "daily" : "weekly";
+    body.reminder_email_frequency === "weekly" ? "weekly" : "daily";
   const dailyEmailCap = Number.parseInt(
     String(body.daily_email_cap ?? "100"),
     10

@@ -1,4 +1,4 @@
-const CACHE_NAME = "shopcard-pwa-v3";
+const CACHE_NAME = "shopcard-pwa-v4";
 const BRAND_EMBLEM = "/Izzat%20Collections%20Luxury%20Fashion%20Emblem.png";
 const PRECACHE_URLS = ["/manifest.webmanifest", BRAND_EMBLEM];
 
@@ -136,13 +136,20 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: payload.icon || BRAND_EMBLEM,
-      badge: payload.badge || BRAND_EMBLEM,
-      tag: payload.tag || "shopcard-update",
-      data: { url: payload.url || "/" },
-    })
+    self.registration
+      .showNotification(payload.title, {
+        body: payload.body,
+        icon: payload.icon || BRAND_EMBLEM,
+        tag: payload.tag || "shopcard-update",
+        renotify: true,
+        data: { url: payload.url || "/" },
+      })
+      .catch(() =>
+        self.registration.showNotification(payload.title, {
+          body: payload.body,
+          data: { url: payload.url || "/" },
+        })
+      )
   );
 });
 

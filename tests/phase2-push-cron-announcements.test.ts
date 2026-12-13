@@ -379,6 +379,17 @@ describe("Phase 2: Web Push, Daily Reminder Cron, and Announcements", () => {
   });
 
   it("sends daily reminders for 1-4 stamps, prunes 410 subscriptions, skips already notified today, and enforces weekly email cadence", async () => {
+    // Prior announcement on the same day must NOT block today's scheduled daily reminder
+    db.logs.push({
+      id: "log-ann-1",
+      customer_id: "cust-1",
+      type: "announcement",
+      channel: "email",
+      status: "sent",
+      error_message: null,
+      sent_at: new Date().toISOString(),
+    });
+
     // Sub 2 returns 410 Gone -> must be cleaned up automatically
     pushErrorStatusByEndpoint.set("https://push.example.com/sub-gone", 410);
 

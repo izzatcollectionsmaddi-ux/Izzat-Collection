@@ -23,7 +23,7 @@ A production-ready, 100% free-tier **Digital Loyalty Card web app (PWA)** built 
   - Notification preferences & one-click unsubscribe (`/unsubscribe`).
 - **Automated Notifications & Cron**
   - Instant Web Push on every stamp (`"Thanks! You now have 3/5 stamps."`) and instant Push + Email when a free gift is unlocked.
-  - Daily 10:00 AM IST (`30 4 * * *` UTC) Vercel Cron for customers with `1–4` stamps, skipping anyone already notified that IST day, auto-removing `404`/`410` push subscriptions, and supporting **weekly** (default) or **daily** email reminder cadence.
+  - Daily 10:30 AM IST (`0 5 * * *` UTC) Vercel Cron for customers with `1–4` stamps, skipping anyone already notified that IST day, auto-removing `404`/`410` push subscriptions, and supporting **daily** (default) or **weekly** email reminder cadence.
 - **Responsive English UI**
   - Warm light-first theme with optional Dark mode toggle, built mobile-first.
 
@@ -152,11 +152,11 @@ Visit `http://localhost:3000` (or `http://localhost:3000/owner/login`).
 2. Run `supabase/seed.sql` in the Supabase SQL Editor (it attaches sample customers and cards to the first user in `auth.users`).
 3. Inspect the seeded customer cards (`/c/seed_qr_ananya_1001_demo`, `/c/seed_qr_kiran_1002_demo`, `/c/seed_qr_lakshmi_1003_demo`).
 
-### 9. Deploy to Vercel + Enable 10:00 AM IST Cron
+### 9. Deploy to Vercel + Enable 10:30 AM IST Cron
 
 1. Push the repository to GitHub/GitLab and import it in [vercel.com](https://vercel.com).
 2. Add the runtime environment variables from `.env.example` in **Vercel → Project Settings → Environment Variables** (set `NEXT_PUBLIC_APP_URL` to your `https://...vercel.app` URL; `OWNER_EMAIL` and `OWNER_PASSWORD` are only needed locally when running `npm run create-owner`).
-3. `vercel.json` automatically schedules `/api/cron/daily-reminders` at `30 4 * * *` UTC (**10:00 AM IST**). Vercel sends `Authorization: Bearer <CRON_SECRET>` when `CRON_SECRET` is configured.
+3. `vercel.json` automatically schedules `/api/cron/daily-reminders` at `0 5 * * *` UTC (**10:30 AM IST**). Vercel sends `Authorization: Bearer <CRON_SECRET>` when `CRON_SECRET` is configured.
 
 ---
 
