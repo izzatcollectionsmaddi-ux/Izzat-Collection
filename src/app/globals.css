@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    --bg-app: #fffbf5;
+    --bg-card: #ffffff;
+    --bg-soft: #fff3e6;
+    --text-main: #1c1917;
+    --text-muted: #57534e;
+    --border-warm: #f0e4d4;
+    --brand-primary: #ea580c;
+    --brand-primary-hover: #c2410c;
+    --brand-gold: #f59e0b;
+    --brand-green: #16a34a;
+  }
+
+  .dark {
+    --bg-app: #12100e;
+    --bg-card: #1d1916;
+    --bg-soft: #2a231e;
+    --text-main: #fafaf9;
+    --text-muted: #a8a29e;
+    --border-warm: #362e28;
+    --brand-primary: #f97316;
+    --brand-primary-hover: #ea580c;
+    --brand-gold: #fbbf24;
+    --brand-green: #22c55e;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+    font-size: 16px;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Coupon / ticket perforated cutouts */
+.ticket-divider {
+  position: relative;
+  border-top: 2px dashed var(--border-warm);
+}
+
+.ticket-divider::before,
+.ticket-divider::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-warm);
+}
+
+.ticket-divider::before {
+  left: -13px;
+}
+
+.ticket-divider::after {
+  right: -13px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
