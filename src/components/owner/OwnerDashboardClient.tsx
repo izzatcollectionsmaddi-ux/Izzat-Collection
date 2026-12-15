@@ -1,8 +1,9 @@
 "use client";
 
+import { domAnimation, LazyMotion, m } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -20,6 +21,8 @@ import {
   Users,
 } from "lucide-react";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { useMotionPreferences } from "@/components/ui/MotionContext";
+import { RouteTransition } from "@/components/ui/RouteTransition";
 import { StatsSkeleton } from "@/components/ui/Skeletons";
 import { useTranslation } from "@/i18n/context";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -41,6 +44,41 @@ import { WhatsAppShareSection } from "./WhatsAppShareSection";
 
 type DashboardTab = "home" | "customers" | "offers" | "settings";
 
+function AnimatedCounter({ value, isLite }: { value: number; isLite: boolean }) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const prevRef = useRef(value);
+
+  useEffect(() => {
+    if (isLite) {
+      prevRef.current = value;
+      return;
+    }
+
+    const from = prevRef.current;
+    if (from === value) return;
+
+    let rafId = 0;
+    const duration = 480;
+    const start = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(Math.round(from + (value - from) * eased));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        prevRef.current = value;
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [value, isLite]);
+
+  return <>{isLite ? value : displayValue}</>;
+}
+
 export function OwnerDashboardClient({
   initialShop,
   ownerEmail,
@@ -50,6 +88,7 @@ export function OwnerDashboardClient({
 }) {
   const router = useRouter();
   const { t } = useTranslation();
+  const { isLite } = useMotionPreferences();
 
   const [shop, setShop] = useState<Shop | null>(initialShop);
   const [activeTab, setActiveTab] = useState<DashboardTab>("home");
@@ -211,7 +250,8 @@ export function OwnerDashboardClient({
         }
       />
 
-      <main className="mx-auto max-w-[1100px] space-y-8 px-4 pt-6 sm:px-6 sm:pt-10">
+      <RouteTransition>
+        <main className="mx-auto max-w-[1100px] space-y-8 px-4 pt-6 sm:px-6 sm:pt-10">
         {!shop ? (
           <div className="mx-auto max-w-2xl space-y-5">
             <div className="editorial-card p-5 text-sm text-[var(--muted)]">
@@ -256,7 +296,13 @@ export function OwnerDashboardClient({
             </div>
 
             {activeTab === "home" && (
-              <div className="animate-editorial-in space-y-8">
+              <LazyMotion features={domAnimation}>
+                <m.div
+                  initial={isLite ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28 }}
+                  className="space-y-8"
+                >
                 {/* Editorial Shop Hero Card */}
                 <section className="editorial-card p-6 sm:p-8">
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -356,14 +402,14 @@ export function OwnerDashboardClient({
                       >
                         <p className="editorial-kicker">{card.label}</p>
                         <p
-                          className="font-editorial-display mt-4 text-4xl font-medium tracking-tight sm:text-5xl"
+                          className="font-editorial-display mt-4 text-4xl font-normal tracking-tight tabular-nums sm:text-5xl"
                           style={
                             card.gold
                               ? { color: "var(--gold)" }
                               : { color: "var(--text)" }
                           }
                         >
-                          {card.value}
+                          <AnimatedCounter value={card.value} isLite={isLite} />
                         </p>
                       </div>
                     ))}
@@ -384,27 +430,34 @@ export function OwnerDashboardClient({
                     void loadCustomers();
                   }}
                 />
-              </div>
+                </m.div>
+              </LazyMotion>
             )}
 
             {activeTab === "customers" && (
-              <div className="animate-editorial-in">
-                <CustomerListSection
-                  shop={shop}
-                  customers={customers}
-                  loading={!hasLoadedOnce}
-                  stampsRequired={shop.stamps_required}
-                  search={search}
-                  sort={sort}
-                  onSearchChange={setSearch}
-                  onSortChange={setSort}
-                  onResetCard={handleResetCard}
-                  onNewCustomerClick={() => setNewCustomerOpen(true)}
-                  onCustomersChanged={() => {
-                    void loadCustomers();
-                  }}
-                />
-              </div>
+              <LazyMotion features={domAnimation}>
+                <m.div
+                  initial={isLite ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28 }}
+                >
+                  <CustomerListSection
+                    shop={shop}
+                    customers={customers}
+                    loading={!hasLoadedOnce}
+                    stampsRequired={shop.stamps_required}
+                    search={search}
+                    sort={sort}
+                    onSearchChange={setSearch}
+                    onSortChange={setSort}
+                    onResetCard={handleResetCard}
+                    onNewCustomerClick={() => setNewCustomerOpen(true)}
+                    onCustomersChanged={() => {
+                      void loadCustomers();
+                    }}
+                  />
+                </m.div>
+              </LazyMotion>
             )}
 
             {activeTab === "offers" && (
@@ -545,7 +598,7 @@ export function OwnerDashboardClient({
                     type="button"
                     onClick={() => setScannerOpen(true)}
                     aria-label={t.tabScan}
-                    className="-mt-6 flex h-14 w-14 flex-col items-center justify-center rounded-full border-4 border-[var(--bg)] bg-[var(--accent)] text-[var(--accent-fg)] transition-transform active:scale-95"
+                    className="-mt-6 flex h-14 w-14 flex-col items-center justify-center rounded-full border-4 border-[var(--bg)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_0_24px_rgba(255,178,85,0.35)] transition-transform active:scale-95"
                   >
                     <ScanLine className="h-5 w-5" />
                   </button>
@@ -607,6 +660,7 @@ export function OwnerDashboardClient({
           </>
         )}
       </main>
+      </RouteTransition>
     </div>
   );
 }

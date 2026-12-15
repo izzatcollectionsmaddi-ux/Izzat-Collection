@@ -1,19 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Check,
+  Compass,
   Copy,
   Gift,
+  Moon,
   RefreshCw,
   Settings,
   Sparkles,
+  Sun,
   Tag,
   Ticket,
   WifiOff,
 } from "lucide-react";
 import QRCode from "qrcode";
+import {
+  Component,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { useMotionPreferences } from "@/components/ui/MotionContext";
+import { RouteTransition } from "@/components/ui/RouteTransition";
+import { useTheme } from "@/components/ui/ThemeContext";
 import { formatText, useTranslation } from "@/i18n/context";
 import { BRAND_EMBLEM_PATH } from "@/lib/brand";
 import {
@@ -28,6 +44,10 @@ import {
   useWebPushSubscriber,
 } from "./InstallAndPushPrompt";
 import { StampTrack } from "./StampTrack";
+
+const LazyCard3DHero = dynamic(() => import("./Card3DHero"), {
+  ssr: false,
+});
 
 export interface PublicOfferItem {
   id: string;
@@ -44,6 +64,38 @@ interface LoyaltyCardViewProps {
   token: string;
   vapidPublicKey?: string | null;
 }
+
+class Card3DBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) return null;
+    return this.props.children;
+  }
+}
+
+function subscribeOnlineStatus(cb: () => void) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("online", cb);
+  window.addEventListener("offline", cb);
+  return () => {
+    window.removeEventListener("online", cb);
+    window.removeEventListener("offline", cb);
+  };
+}
+
+function getOnlineSnapshot() {
+  return typeof navigator !== "undefined" ? navigator.onLine : true;
+}
+
+type DeviceOrientationWithPermission = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
+};
 
 export function LoyaltyCardView({
   initialCardView,
@@ -65,8 +117,15 @@ export function LoyaltyCardView({
   }, [offlineRaw]);
   const cardView = liveCardView ?? cachedCardView;
 
+  const isOnline = useSyncExternalStore(
+    subscribeOnlineStatus,
+    getOnlineSnapshot,
+    () => true
+  );
+  const [fetchOffline, setFetchOffline] = useState(false);
+  const isOffline = !isOnline || fetchOffline;
+
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-  const [isOffline, setIsOffline] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -98,17 +157,6 @@ export function LoyaltyCardView({
   }, [liveCardView, token]);
 
   useEffect(() => {
-    const updateStatus = () => setIsOffline(!navigator.onLine);
-    updateStatus();
-    window.addEventListener("online", updateStatus);
-    window.addEventListener("offline", updateStatus);
-    return () => {
-      window.removeEventListener("online", updateStatus);
-      window.removeEventListener("offline", updateStatus);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!cardView) return;
     const qrPayload =
       typeof window !== "undefined"
@@ -120,7 +168,7 @@ export function LoyaltyCardView({
       width: 320,
       margin: 2,
       errorCorrectionLevel: "M",
-      color: { dark: "#1C1916", light: "#FFFFFF" },
+      color: { dark: "#121016", light: "#FFFFFF" },
     })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
@@ -144,16 +192,15 @@ export function LoyaltyCardView({
       if (res.ok) {
         const fresh = (await res.json()) as CustomerCardView;
         setLiveCardView(fresh);
-        setIsOffline(false);
+        setFetchOffline(false);
       }
     } catch {
-      setIsOffline(true);
+      setFetchOffline(true);
     } finally {
       setRefreshing(false);
     }
   }, [token]);
 
-  // Keep Home Screen / suspended browser tabs synced with live server card state
   useEffect(() => {
     const syncWhenVisible = () => {
       if (document.visibilityState === "visible" && navigator.onLine) {
@@ -162,7 +209,10 @@ export function LoyaltyCardView({
         })
           .then((res) => (res.ok ? (res.json() as Promise<CustomerCardView>) : null))
           .then((fresh) => {
-            if (fresh) setLiveCardView(fresh);
+            if (fresh) {
+              setLiveCardView(fresh);
+              setFetchOffline(false);
+            }
           })
           .catch(() => {});
       }
@@ -246,8 +296,97 @@ function LoyaltyCardInner({
   onCopyToken: () => void;
 }) {
   const { lang, t } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
+  const { isLite, webglSupported, reportSlowPerformance } = useMotionPreferences();
   const [activeTab, setActiveTab] = useState<CardTab>("card");
   const { card, customer, shop } = cardView;
+
+  // Defer 3D stage mount until after interactive card + flat QR are usable
+  const [mount3DHero, setMount3DHero] = useState(false);
+  const [needsGyroPermission, setNeedsGyroPermission] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const devOri = window.DeviceOrientationEvent as
+      | DeviceOrientationWithPermission
+      | undefined;
+    return typeof devOri?.requestPermission === "function";
+  });
+  const [cssTilt, setCssTilt] = useState({ rx: 0, ry: 0 });
+  const tiltRef = useRef({ x: 0, y: 0 });
+  const plaqueRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isLite || !webglSupported || activeTab !== "card") return;
+    let idleId: number | null = null;
+    let timerId: number | null = null;
+
+    const enable = () => setMount3DHero(true);
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(enable, { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(enable, 320);
+    }
+
+    return () => {
+      if (idleId !== null && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [isLite, webglSupported, activeTab]);
+
+  // Passive device orientation (Android Chrome & desktop/mobile sensors)
+  useEffect(() => {
+    if (isLite || needsGyroPermission || typeof window === "undefined") return;
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null && e.beta === null) return;
+      const nx = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30));
+      const ny = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30));
+      tiltRef.current.x = nx;
+      tiltRef.current.y = ny;
+      setCssTilt({ rx: -ny * 4, ry: nx * 5 });
+    };
+    window.addEventListener("deviceorientation", handleOrientation, {
+      passive: true,
+    });
+    return () => window.removeEventListener("deviceorientation", handleOrientation);
+  }, [isLite, needsGyroPermission]);
+
+  async function handleEnableGyro() {
+    if (typeof window === "undefined") return;
+    const devOri = window.DeviceOrientationEvent as
+      | DeviceOrientationWithPermission
+      | undefined;
+    if (typeof devOri?.requestPermission === "function") {
+      try {
+        const res = await devOri.requestPermission();
+        if (res === "granted") {
+          setNeedsGyroPermission(false);
+        }
+      } catch {
+        setNeedsGyroPermission(false);
+      }
+    }
+  }
+
+  function handlePlaquePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (isLite) return;
+    const rect = plaqueRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    tiltRef.current.x = Math.max(-1, Math.min(1, nx));
+    tiltRef.current.y = Math.max(-1, Math.min(1, ny));
+    setCssTilt({ rx: -ny * 4.5, ry: nx * 6 });
+  }
+
+  function handlePlaquePointerLeave() {
+    tiltRef.current = { x: 0, y: 0 };
+    setCssTilt({ rx: 0, ry: 0 });
+  }
 
   const seenOffersKey = `shopcard_seen_offers_${shop.id}`;
   const seenOffersRaw = useLocalStorageValue(seenOffersKey, "[]");
@@ -296,13 +435,15 @@ function LoyaltyCardInner({
   });
 
   const headlineMessage = isUnlocked
-    ? t.rewardUnlockedTitle
+    ? formatText(t.cardCompleteHeadline, { reward: shop.reward_text })
     : remaining === 1
       ? formatText(t.purchasesLeftSingular, { reward: shop.reward_text })
       : formatText(t.purchasesLeftPlural, {
           count: remaining,
           reward: shop.reward_text,
         });
+
+  const show3DCanvas = !isLite && webglSupported && mount3DHero;
 
   return (
     <div className="min-h-screen bg-[var(--bg)] pb-28 text-[var(--text)]">
@@ -312,112 +453,198 @@ function LoyaltyCardInner({
         homeHref={`/c/${card.qr_token}`}
       />
 
-      <main className="mx-auto max-w-[600px] space-y-6 px-4 pt-6 sm:px-6 sm:pt-10">
-        {isOffline && (
-          <div className="flex items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--text)]">
-            <WifiOff className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-            <span>{t.offlineBanner}</span>
-          </div>
-        )}
+      <RouteTransition>
+        <main className="mx-auto max-w-[600px] space-y-6 px-4 pt-6 sm:px-6 sm:pt-10">
+          {isOffline && (
+            <div className="flex items-center gap-2.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--text)]">
+              <WifiOff className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+              <span>{t.offlineBanner}</span>
+            </div>
+          )}
 
-        {activeTab === "card" && (
-          <div className="animate-editorial-in space-y-6">
-            <section className="editorial-card overflow-hidden">
-              <div className="space-y-5 p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <img
-                      src={shop.logo_url || BRAND_EMBLEM_PATH}
-                      alt={shop.name}
-                      className="h-12 w-12 shrink-0 rounded-full border border-[var(--border)] object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="editorial-kicker">{t.loyaltyCardLabel}</p>
-                      <p className="truncate text-base font-semibold text-[var(--text)]">
-                        {shop.name}
-                      </p>
+          {activeTab === "card" && (
+            <div className="animate-editorial-in space-y-6">
+              {/* Tilting Hero Loyalty Plaque (separated cleanly from flat QR ticket) */}
+              <div
+                ref={plaqueRef}
+                onPointerMove={handlePlaquePointerMove}
+                onPointerLeave={handlePlaquePointerLeave}
+                style={
+                  !isLite
+                    ? {
+                        transform: `perspective(1100px) rotateX(${cssTilt.rx}deg) rotateY(${cssTilt.ry}deg)`,
+                        transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      }
+                    : undefined
+                }
+                className={`editorial-card relative overflow-hidden ${
+                  isUnlocked
+                    ? "border-[var(--gold)]/65 shadow-[0_0_48px_rgba(255,178,85,0.22)]"
+                    : ""
+                }`}
+              >
+                {/* Gold Shimmer wave when reward unlocked */}
+                {isUnlocked && !isLite ? (
+                  <div
+                    aria-hidden="true"
+                    className="animate-gold-shimmer pointer-events-none absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-transparent via-[var(--gold)]/15 to-transparent"
+                  />
+                ) : null}
+
+                <div className="relative z-10 space-y-5 p-6 sm:p-8">
+                  {/* Card masthead with quick Sunlight Mode + Refresh */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <img
+                        src={shop.logo_url || BRAND_EMBLEM_PATH}
+                        alt={shop.name}
+                        className="h-12 w-12 shrink-0 rounded-full border border-[var(--gold)]/35 object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="editorial-kicker text-[var(--gold-text)]">
+                          {t.loyaltyCardLabel}
+                        </p>
+                        <p className="truncate text-base font-semibold text-[var(--text)]">
+                          {shop.name}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {/* Explicit sunlight-readable light mode option right on the card */}
+                      <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={
+                          theme === "dark"
+                            ? t.sunlightModeButton
+                            : t.darkCinemaButton
+                        }
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--gold)]/50"
+                      >
+                        {theme === "dark" ? (
+                          <Sun className="h-3.5 w-3.5 text-[var(--gold)]" />
+                        ) : (
+                          <Moon className="h-3.5 w-3.5 text-[var(--text)]" />
+                        )}
+                        <span>
+                          {theme === "dark"
+                            ? t.sunlightModeButton
+                            : t.darkCinemaButton}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={onRefresh}
+                        disabled={refreshing}
+                        aria-label={t.refreshCard}
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] px-3 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                        />
+                        <span className="hidden sm:inline">{t.refreshCard}</span>
+                      </button>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={onRefresh}
-                    disabled={refreshing}
-                    aria-label={t.refreshCard}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] px-3.5 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] disabled:opacity-60"
-                  >
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                    />
-                    <span>{t.refreshCard}</span>
-                  </button>
-                </div>
+                  {/* Lazy-loaded 3D stage (mounts after idle; zero block on initial paint) */}
+                  {show3DCanvas ? (
+                    <div className="relative overflow-hidden rounded-[16px] border border-[var(--border)] bg-[#0E0C12]">
+                      <Card3DBoundary>
+                        <LazyCard3DHero
+                          stampCount={card.stamp_count}
+                          stampsRequired={stampsRequired}
+                          isUnlocked={isUnlocked}
+                          tiltRef={tiltRef}
+                          onSlowPerformance={reportSlowPerformance}
+                        />
+                      </Card3DBoundary>
+                      <div className="flex items-center justify-between border-t border-white/10 px-3 py-1.5 text-[11px] text-[#ABA49C]">
+                        <span>{t.dragToTiltHint}</span>
+                        {needsGyroPermission ? (
+                          <button
+                            type="button"
+                            onClick={handleEnableGyro}
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--gold)] hover:underline"
+                          >
+                            <Compass className="h-3 w-3" />
+                            <span>{t.enableTiltButton}</span>
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
 
-                <div className="space-y-3 pt-1">
-                  {isUnlocked && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 py-1 text-xs font-semibold text-[var(--gold-fg)]">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>{shop.reward_text}</span>
-                    </span>
-                  )}
+                  <div className="space-y-3 pt-1">
+                    {isUnlocked && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold)] px-3.5 py-1 text-xs font-semibold text-[var(--gold-fg)]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>{shop.reward_text}</span>
+                      </span>
+                    )}
 
-                  <h1 className="font-editorial-display text-2xl font-medium tracking-tight text-[var(--text)] sm:text-4xl">
-                    {headlineMessage}
-                  </h1>
+                    <h1 className="font-editorial-display text-3xl font-normal tracking-tight text-[var(--text)] sm:text-4xl">
+                      {headlineMessage}
+                    </h1>
 
-                  {isUnlocked ? (
-                    <p className="text-base text-[var(--muted)]">
-                      {formatText(t.rewardUnlockedSubtitle, {
-                        reward: shop.reward_text,
-                      })}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-[var(--muted)]">
-                      {customer.name} · {t.totalRewardsEarned}:{" "}
-                      {card.completed_count}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-2">
-                  <StampTrack
-                    stampCount={card.stamp_count}
-                    stampsRequired={stampsRequired}
-                  />
-                </div>
-
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                    <span className="editorial-kicker">
-                      {t.stampsProgressLabel}
-                    </span>
-                    <span className="font-mono font-semibold text-[var(--text)]">
-                      {card.stamp_count}/{stampsRequired}
-                    </span>
+                    {isUnlocked ? (
+                      <p className="text-base text-[var(--muted)]">
+                        {formatText(t.rewardUnlockedSubtitle, {
+                          reward: shop.reward_text,
+                        })}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-[var(--muted)]">
+                        {customer.name} · {t.totalRewardsEarned}:{" "}
+                        {card.completed_count}
+                      </p>
+                    )}
                   </div>
-                  <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--border)]">
-                    <div
-                      className="h-full rounded-full transition-all duration-500 ease-out"
-                      style={{
-                        width: `${progressPercent}%`,
-                        backgroundColor: isUnlocked
-                          ? "var(--gold)"
-                          : "var(--accent)",
-                      }}
+
+                  <div className="pt-2">
+                    <StampTrack
+                      stampCount={card.stamp_count}
+                      stampsRequired={stampsRequired}
                     />
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+                      <span className="editorial-kicker">
+                        {t.stampsProgressLabel}
+                      </span>
+                      <span className="font-mono font-semibold text-[var(--text)]">
+                        {card.stamp_count}/{stampsRequired}
+                      </span>
+                    </div>
+                    <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--border)]">
+                      <div
+                        className="h-full rounded-full transition-all duration-500 ease-out"
+                        style={{
+                          width: `${progressPercent}%`,
+                          backgroundColor: isUnlocked
+                            ? "var(--gold)"
+                            : "var(--accent)",
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="ticket-divider" />
-
-              <div className="p-6 sm:p-8">
-                <div className="rounded-[18px] border border-[#1C1916]/12 bg-white p-6 text-center text-[#1C1916]">
-                  <p className="text-sm font-semibold text-[#1C1916]">
+              {/* Strictly Flat, Undistorted High-Contrast QR Ticket Box */}
+              <section
+                aria-label={t.showQrInstruction}
+                className="editorial-card p-6 sm:p-8"
+              >
+                <div className="rounded-[18px] border border-[#121016]/12 bg-white p-6 text-center text-[#121016] shadow-sm">
+                  <p className="text-sm font-semibold text-[#121016]">
                     {t.showQrInstruction}
                   </p>
 
-                  <div className="my-4 inline-block rounded-[14px] border border-[#1C1916]/10 bg-white p-2">
+                  <div className="my-4 inline-block rounded-[14px] border border-[#121016]/10 bg-white p-2">
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
@@ -425,7 +652,7 @@ function LoyaltyCardInner({
                         className="h-52 w-52"
                       />
                     ) : (
-                      <div className="flex h-52 w-52 items-center justify-center text-sm text-[#6F675E]">
+                      <div className="flex h-52 w-52 items-center justify-center text-sm text-[#5A534C]">
                         {t.loading}
                       </div>
                     )}
@@ -435,15 +662,15 @@ function LoyaltyCardInner({
                     <button
                       type="button"
                       onClick={onCopyToken}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#1C1916]/12 bg-[#F7F3EC] px-4 font-mono text-xs font-medium text-[#1C1916] hover:border-[#1C1916]/30"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#121016]/15 bg-[#FAF7F2] px-4 font-mono text-xs font-semibold text-[#121016] hover:border-[#121016]/35"
                     >
                       <span>
                         {t.qrTokenLabel}: {card.qr_token.slice(0, 12)}…
                       </span>
                       {copiedCode ? (
-                        <Check className="h-3.5 w-3.5 text-[#D9663B]" />
+                        <Check className="h-3.5 w-3.5 text-[#8F4700]" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-[#6F675E]" />
+                        <Copy className="h-3.5 w-3.5 text-[#5A534C]" />
                       )}
                     </button>
                   </div>
@@ -452,72 +679,72 @@ function LoyaltyCardInner({
                 <p className="mt-4 text-center text-xs text-[var(--muted)]">
                   {t.cardUpdatedOfflineNotice}
                 </p>
-              </div>
-            </section>
+              </section>
 
-            <InstallAndPushPrompt
-              cardView={cardView}
-              enablePush={enablePush}
-              enablingPush={enabling}
-              pushError={pushError}
-            />
-          </div>
-        )}
-
-        {activeTab === "offers" && (
-          <section className="animate-editorial-in space-y-4">
-            <div>
-              <p className="editorial-kicker">{shop.name}</p>
-              <h2 className="font-editorial-display mt-1 text-2xl font-medium text-[var(--text)]">
-                {t.tabOffers}
-              </h2>
+              <InstallAndPushPrompt
+                cardView={cardView}
+                enablePush={enablePush}
+                enablingPush={enabling}
+                pushError={pushError}
+              />
             </div>
+          )}
 
-            {offers.length === 0 ? (
-              <div className="editorial-card px-6 py-12 text-center">
-                <Gift className="mx-auto mb-3 h-9 w-9 text-[var(--gold)]" />
-                <p className="font-editorial-display text-lg font-medium text-[var(--text)]">
-                  {t.noCustomerOffersTitle}
-                </p>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  {t.noCustomerOffersDesc}
-                </p>
+          {activeTab === "offers" && (
+            <section className="animate-editorial-in space-y-4">
+              <div>
+                <p className="editorial-kicker">{shop.name}</p>
+                <h2 className="font-editorial-display mt-1 text-3xl font-normal text-[var(--text)]">
+                  {t.tabOffers}
+                </h2>
               </div>
-            ) : (
-              offers.map((offer) => (
-                <article
-                  key={offer.id}
-                  className="editorial-card space-y-2 p-6"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-editorial-display text-lg font-medium text-[var(--text)]">
-                      {offer.title}
-                    </h3>
-                    <span className="text-xs text-[var(--muted)]">
-                      {formatIstDateTime(offer.created_at, lang)}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-line text-base leading-relaxed text-[var(--muted)]">
-                    {offer.message}
-                  </p>
-                </article>
-              ))
-            )}
-          </section>
-        )}
 
-        {activeTab === "settings" && (
-          <div className="animate-editorial-in">
-            <CardSettings
-              cardView={cardView}
-              onUpdated={setLiveCardView}
-              onEnablePushRequested={enablePush}
-              enablingPush={enabling}
-              pushError={pushError}
-            />
-          </div>
-        )}
-      </main>
+              {offers.length === 0 ? (
+                <div className="editorial-card px-6 py-12 text-center">
+                  <Gift className="mx-auto mb-3 h-9 w-9 text-[var(--gold)]" />
+                  <p className="font-editorial-display text-xl font-normal text-[var(--text)]">
+                    {t.noCustomerOffersTitle}
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    {t.noCustomerOffersDesc}
+                  </p>
+                </div>
+              ) : (
+                offers.map((offer) => (
+                  <article
+                    key={offer.id}
+                    className="editorial-card space-y-2 p-6"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-editorial-display text-xl font-normal text-[var(--text)]">
+                        {offer.title}
+                      </h3>
+                      <span className="text-xs text-[var(--muted)]">
+                        {formatIstDateTime(offer.created_at, lang)}
+                      </span>
+                    </div>
+                    <p className="whitespace-pre-line text-base leading-relaxed text-[var(--muted)]">
+                      {offer.message}
+                    </p>
+                  </article>
+                ))
+              )}
+            </section>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="animate-editorial-in">
+              <CardSettings
+                cardView={cardView}
+                onUpdated={setLiveCardView}
+                onEnablePushRequested={enablePush}
+                enablingPush={enabling}
+                pushError={pushError}
+              />
+            </div>
+          )}
+        </main>
+      </RouteTransition>
 
       <nav
         aria-label="Card Navigation"

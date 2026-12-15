@@ -229,4 +229,36 @@ export const te: TranslationDictionary = {
   whatsappCopiedToast: "కాపీ అయింది! WhatsApp లో పేస్ట్ చేసి పంపండి.",
   whatsappNoLinkWarning:
     "సెట్టింగ్స్‌లో WhatsApp గ్రూప్ లింక్ సేవ్ చేయండి లేదా క్రింద చాట్ ఎంచుకోండి.",
+
+  liteModeLabel: "లైట్",
+  motionOnLabel: "3D",
+  sunlightModeButton: "లైట్ మోడ్",
+  darkCinemaButton: "డార్క్ మోడ్",
+  cardCompleteHeadline: "మీ ఉచిత {reward} సిద్ధంగా ఉంది",
+  scrollToExplore: "క్రిందికి స్క్రోల్ చేయండి",
+  enableTiltButton: "టిల్ట్ ఆన్ చేయి",
+  dragToTiltHint: "కార్డును తిప్పి చూడండి · QR స్పష్టంగా ఉంటుంది",
+  scene1Eyebrow: "I / V · ఆరంభం",
+  scene1TitleStart: "ప్రతి కస్టమర్. ఒకే కార్డు. మళ్ళీ ",
+  scene1TitleAccent: "వస్తారు.",
+  scene2Eyebrow: "II / V · కార్డులు",
+  scene2TitleStart: "ప్రతి చేతిలో ఉండే డిజిటల్ ",
+  scene2TitleAccent: "కార్డు.",
+  scene2Desc:
+    "పేరు, మొబైల్ మరియు ఇమెయిల్‌తో సెకన్లలో కార్డు ఇవ్వండి. కస్టమర్ యాప్ డౌన్‌లోడ్ చేయనవసరం లేదు.",
+  scene3Eyebrow: "III / V · ప్రయాణం",
+  scene3TitleStart: "ఐదు కొనుగోళ్లు. ఒక ఉచిత ",
+  scene3TitleAccent: "బహుమతి.",
+  scene3Desc:
+    "ప్రతి బిల్లుతో ఒక స్టాంప్ నిండుతుంది. ఐదవ సారి బంగారు బహుమతి బాక్స్ తెరుచుకుంటుంది.",
+  scene4Eyebrow: "IV / V · కౌంటర్",
+  scene4TitleStart: "బిల్లింగ్ వద్ద స్కాన్. ఒక్క ",
+  scene4TitleAccent: "సెకనులో.",
+  scene4Desc:
+    "కస్టమర్ QR కోడ్‌పై కెమెరా చూపిస్తే వెంటనే స్టాంప్ పడుతుంది.",
+  scene5Eyebrow: "V / V · సిద్ధం",
+  scene5TitleStart: "మీ షాప్, ఎప్పటికీ ",
+  scene5TitleAccent: "గుర్తుండిపోతుంది.",
+  scene5Desc:
+    "ఇన్‌స్టంట్ నోటిఫికేషన్లు, ప్రతిరోజూ ఆటోమేటిక్ రిమైండర్లు మరియు తెలుగు + ఇంగ్లీష్‌లో చిన్న షాపుల కోసం.",
 };

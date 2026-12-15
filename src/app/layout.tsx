@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { MotionProvider } from "@/components/ui/MotionContext";
 import { ThemeProvider } from "@/components/ui/ThemeContext";
 import { LanguageProvider } from "@/i18n/context";
 import { BRAND_EMBLEM_PATH } from "@/lib/brand";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Izzat Collections",
   },
   icons: {
@@ -29,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F3EC" },
-    { media: "(prefers-color-scheme: dark)", color: "#1C1916" },
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0A0F" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -43,9 +44,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={fontVariablesClassName} suppressHydrationWarning>
-      <body className="min-h-screen antialiased selection:bg-[#D9663B]/25">
+      <body className="min-h-screen antialiased selection:bg-[#FFB255]/25">
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <MotionProvider>
+            <LanguageProvider>{children}</LanguageProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

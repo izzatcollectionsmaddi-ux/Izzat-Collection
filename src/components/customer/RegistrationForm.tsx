@@ -235,7 +235,7 @@ export function RegistrationForm({ shop }: { shop: PublicShop }) {
                 type="checkbox"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="h-4 w-4 shrink-0 accent-[#D9663B]"
+                className="h-4 w-4 shrink-0 accent-[var(--accent)]"
               />
               <span>{t.consentLabel}</span>
             </label>

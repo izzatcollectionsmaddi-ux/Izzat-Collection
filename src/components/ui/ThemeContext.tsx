@@ -71,17 +71,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     () => "unknown"
   );
 
-  // Route defaults:
-  // - Customer card / join / recover views default to Light for outdoor sunlight readability.
-  // - Owner dashboard & landing default to Dark (#1C1916), while honoring explicit manual toggle
-  //   and prefers-color-scheme dark when unset.
-  const routeDefault: ThemeMode = isCustomer ? "light" : "dark";
+  // Dark cinematic theme is default across the app; on the customer card
+  // users can tap "Light mode" for direct sunlight readability.
   const theme: ThemeMode =
     stored === "dark" || stored === "light"
       ? stored
-      : systemScheme === "dark" && !isCustomer
+      : isCustomer && systemScheme === "light"
         ? "dark"
-        : routeDefault;
+        : "dark";
 
   useEffect(() => {
     applyThemeClass(theme);
@@ -98,11 +95,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
-      <div
-        className={
-          isCustomer ? "surface-customer-default min-h-screen" : "surface-owner-default min-h-screen"
-        }
-      >
+      <div className="surface-cinematic-default relative min-h-screen">
         {children}
       </div>
     </ThemeContext.Provider>

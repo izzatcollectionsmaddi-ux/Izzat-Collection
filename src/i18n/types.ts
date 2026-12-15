@@ -232,4 +232,33 @@ export interface TranslationDictionary {
   shareViaWhatsappBtn: string;
   whatsappCopiedToast: string;
   whatsappNoLinkWarning: string;
+
+  // Cinematic 3D UI & Light/Lite Controls
+  liteModeLabel: string;
+  motionOnLabel: string;
+  sunlightModeButton: string;
+  darkCinemaButton: string;
+  cardCompleteHeadline: string;
+  scrollToExplore: string;
+  enableTiltButton: string;
+  dragToTiltHint: string;
+  scene1Eyebrow: string;
+  scene1TitleStart: string;
+  scene1TitleAccent: string;
+  scene2Eyebrow: string;
+  scene2TitleStart: string;
+  scene2TitleAccent: string;
+  scene2Desc: string;
+  scene3Eyebrow: string;
+  scene3TitleStart: string;
+  scene3TitleAccent: string;
+  scene3Desc: string;
+  scene4Eyebrow: string;
+  scene4TitleStart: string;
+  scene4TitleAccent: string;
+  scene4Desc: string;
+  scene5Eyebrow: string;
+  scene5TitleStart: string;
+  scene5TitleAccent: string;
+  scene5Desc: string;
 }

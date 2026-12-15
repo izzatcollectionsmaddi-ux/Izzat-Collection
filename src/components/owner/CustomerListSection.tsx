@@ -1,5 +1,6 @@
 "use client";
 
+import { domAnimation, LazyMotion, m } from "framer-motion";
 import { useState } from "react";
 import {
   BellRing,
@@ -20,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { StampTrack } from "@/components/customer/StampTrack";
+import { useMotionPreferences } from "@/components/ui/MotionContext";
 import { CardRowSkeleton } from "@/components/ui/Skeletons";
 import { formatText, useTranslation } from "@/i18n/context";
 import { formatIstDateTime } from "@/lib/time";
@@ -94,6 +96,7 @@ export function CustomerListSection({
   onCustomersChanged?: () => void;
 }) {
   const { lang, t } = useTranslation();
+  const { isLite } = useMotionPreferences();
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [selectedCustomer, setSelectedCustomer] =
     useState<OwnerCustomerRow | null>(null);
@@ -366,21 +369,28 @@ export function CustomerListSection({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {customers.map((c) => {
-            const isFull = c.stamp_count >= stampsRequired;
-            return (
-              <div
-                key={c.card_id}
-                className="editorial-card p-5 transition-colors hover:border-[var(--border-strong)]"
-                style={
-                  isFull
-                    ? {
-                        borderColor: "var(--gold)",
-                      }
-                    : undefined
-                }
-              >
+        <LazyMotion features={domAnimation}>
+          <div className="space-y-3">
+            {customers.map((c, idx) => {
+              const isFull = c.stamp_count >= stampsRequired;
+              return (
+                <m.div
+                  key={c.card_id}
+                  initial={isLite ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: isLite ? 0 : 0.25,
+                    delay: isLite ? 0 : Math.min(idx * 0.035, 0.25),
+                  }}
+                  className="editorial-card p-5 transition-colors hover:border-[var(--border-strong)]"
+                  style={
+                    isFull
+                      ? {
+                          borderColor: "var(--gold)",
+                        }
+                      : undefined
+                  }
+                >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div
                     role="button"
@@ -439,10 +449,11 @@ export function CustomerListSection({
                     </button>
                   )}
                 </div>
-              </div>
+              </m.div>
             );
           })}
-        </div>
+          </div>
+        </LazyMotion>
       )}
 
       {/* Customer Detail / Edit / Delete / Share Modal */}

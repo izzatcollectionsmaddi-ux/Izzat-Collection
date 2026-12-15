@@ -23,6 +23,7 @@ export function StampTrack({
     >
       {steps.map((stepNum, idx) => {
         const filled = stepNum <= clampedCount;
+        const isNewest = filled && stepNum === clampedCount;
         const isLast = stepNum === safeTotal;
         const nextConnectorFilled = stepNum < clampedCount;
 
@@ -48,10 +49,12 @@ export function StampTrack({
 
             <div
               className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-full text-sm font-semibold transition-all duration-300 sm:h-14 sm:w-14 ${
+                isNewest ? "animate-stamp-disc" : filled ? "animate-stamp-pop" : ""
+              } ${
                 filled && isLast
-                  ? "animate-stamp-pop border border-[var(--gold)] bg-[var(--gold)] text-[var(--gold-fg)]"
+                  ? "border border-[var(--gold)] bg-[var(--gold)] text-[var(--gold-fg)] shadow-[inset_0_2px_4px_rgba(255,255,255,0.45),0_0_22px_rgba(255,178,85,0.45)]"
                   : filled
-                    ? "animate-stamp-pop border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+                    ? "border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-[inset_0_2px_4px_rgba(255,255,255,0.4),0_4px_14px_rgba(255,178,85,0.28)]"
                     : isLast
                       ? "border border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--text)]"
                       : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)]"

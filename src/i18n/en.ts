@@ -229,4 +229,36 @@ export const en: TranslationDictionary = {
   whatsappCopiedToast: "Copied to clipboard. Paste in WhatsApp.",
   whatsappNoLinkWarning:
     "Save your WhatsApp group link in Settings, or use Pick any chat below.",
+
+  liteModeLabel: "Lite",
+  motionOnLabel: "3D",
+  sunlightModeButton: "Light mode",
+  darkCinemaButton: "Dark mode",
+  cardCompleteHeadline: "Your free {reward} is ready",
+  scrollToExplore: "Scroll to explore",
+  enableTiltButton: "Enable motion tilt",
+  dragToTiltHint: "Drag card to tilt · QR stays flat",
+  scene1Eyebrow: "I / V · Opening",
+  scene1TitleStart: "Every customer. One card. They come ",
+  scene1TitleAccent: "back.",
+  scene2Eyebrow: "II / V · Collection",
+  scene2TitleStart: "Cards that live in every ",
+  scene2TitleAccent: "hand.",
+  scene2Desc:
+    "Create a crisp loyalty card in seconds with name, phone, and email. No customer app download needed.",
+  scene3Eyebrow: "III / V · Ritual",
+  scene3TitleStart: "Five visits. One free ",
+  scene3TitleAccent: "gift.",
+  scene3Desc:
+    "Each purchase presses a stamp onto their card. On the fifth visit, a golden reward opens.",
+  scene4Eyebrow: "IV / V · Counter",
+  scene4TitleStart: "Scan at billing. Done in a ",
+  scene4TitleAccent: "second.",
+  scene4Desc:
+    "Point any phone camera at the flat QR code. Instant confirmation with built-in cooldown protection.",
+  scene5Eyebrow: "V / V · Ready",
+  scene5TitleStart: "Your shop, ",
+  scene5TitleAccent: "remembered.",
+  scene5Desc:
+    "Instant web alerts, automated daily email & push reminders, and bilingual EN / తెలుగు built for Indian shops.",
 };

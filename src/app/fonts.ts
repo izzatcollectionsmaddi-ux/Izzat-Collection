@@ -1,13 +1,14 @@
-import { Instrument_Sans, Inter, Noto_Sans_Telugu } from "next/font/google";
+import { Instrument_Serif, Inter, Noto_Sans_Telugu } from "next/font/google";
 
 /**
  * Single configuration point for all typography in ShopCard.
- * To swap the display font (e.g., to Fraunces or another Google font),
- * replace `Instrument_Sans` below and keep the `--font-display` CSS variable.
+ * Swap `Instrument_Serif` (for e.g. `Syne` or `Fraunces`) right here to
+ * update every headline across the entire app cleanly.
  */
-export const displayFont = Instrument_Sans({
+export const displayFont = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   display: "swap",
   variable: "--font-sc-display",
 });

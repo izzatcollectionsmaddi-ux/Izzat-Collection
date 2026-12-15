@@ -306,7 +306,7 @@ export function AnnouncementsSection({ shop }: { shop: Shop }) {
               type="checkbox"
               checked={sendEmailChannel}
               onChange={(e) => setSendEmailChannel(e.target.checked)}
-              className="h-4 w-4 accent-[#D9663B]"
+              className="h-4 w-4 accent-[var(--accent)]"
             />
             <span>Also send by email</span>
           </label>
